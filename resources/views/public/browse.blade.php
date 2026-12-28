@@ -97,6 +97,7 @@
             <p class="mt-2 text-muted">Try a wider area or remove a filter.</p>
         </div>
     @else
+        @if ($listings->contains(fn ($listing) => $listing->currentTier !== null))<p class="mt-1 text-xs text-muted">Featured listings are placed higher. This is not a check or an endorsement.</p>@endif
         <ul class="listing-grid mt-2">@foreach ($listings as $listing)<x-listing-card :listing="$listing" />@endforeach</ul>
         <div class="mt-6">{{ $listings->links() }}</div>
     @endif

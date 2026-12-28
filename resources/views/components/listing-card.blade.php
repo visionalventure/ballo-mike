@@ -9,7 +9,10 @@
         @else
             <span aria-hidden="true" class="font-display absolute inset-0 flex items-center justify-center text-7xl text-accent-soft">{{ mb_strtoupper(mb_substr($listing->display_name, 0, 1)) }}</span>
         @endif
-        @if ($listing->published_at?->gt(now()->subDays(7)))<span class="pill left-2 top-2">New</span>@endif
+        <div class="absolute left-2 top-2 flex flex-col items-start gap-1">
+            @if ($listing->currentTier)<span class="pill static border border-accent-soft">Featured · {{ $listing->currentTier->tier->name }}</span>@endif
+            @if ($listing->published_at?->gt(now()->subDays(7)))<span class="pill static">New</span>@endif
+        </div>
         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas via-canvas/80 to-transparent p-3 pt-12">
             <div class="flex items-end justify-between gap-2">
                 <h3 class="min-w-0 text-base font-semibold break-words sm:text-lg"><a class="no-underline after:absolute after:inset-0 group-hover:underline" href="{{ route('listing', $listing->slug) }}">{{ $listing->display_name }}</a></h3>

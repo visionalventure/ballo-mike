@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\PhotoController as AdminPhotoController;
 use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\TierController;
 use App\Http\Controllers\Admin\VerificationController as IdentityReviewController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PhotoController;
@@ -142,6 +143,15 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::post('countries/{country}/regions', 'storeRegion')->name('places.region');
         Route::post('countries/{country}/regions/{region}/counties', 'storeCounty')->name('places.county');
         Route::post('countries/{country}/regions/{region}/cities', 'storeCities')->name('places.cities');
+    });
+
+    Route::middleware('permission:'.Permission::ManageTiers->value)->scopeBindings()->controller(TierController::class)->group(function () {
+        Route::get('tiers', 'index')->name('tiers.index');
+        Route::get('tiers/{country}', 'show')->name('tiers.show');
+        Route::post('tiers/{country}', 'store')->name('tiers.store');
+        Route::patch('tiers/{country}/levels/{tier}', 'update')->withoutScopedBindings()->name('tiers.update');
+        Route::post('tiers/{country}/assignments', 'assign')->name('tiers.assign');
+        Route::delete('tiers/{country}/assignments/{assignment}', 'cancel')->withoutScopedBindings()->name('tiers.cancel');
     });
 
     Route::middleware('permission:'.Permission::ManagePages->value)->controller(PageController::class)->group(function () {

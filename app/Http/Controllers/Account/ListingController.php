@@ -42,7 +42,7 @@ class ListingController
         Gate::authorize('update', $profile);
 
         return view('account.listings.edit', [
-            'profile' => $profile->load(['country', 'agency', 'history']),
+            'profile' => $profile->load(['country', 'agency', 'history', 'currentTier.tier']),
             'missing' => $profile->missingVerifications(),
             'photos' => Media::where('profile_id', $profile->id)->whereNotIn('status', ['removed', 'held'])->orderBy('position')->orderBy('id')->get(),
         ]);

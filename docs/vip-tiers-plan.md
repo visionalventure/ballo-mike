@@ -1,4 +1,4 @@
-# Plan: listing tiers (proposed, not built)
+# Listing tiers: stage 1 built (2026-12-28), stage 2 blocked
 
 A tier changes where a listing appears. It never changes what is checked, moderated or visible.
 

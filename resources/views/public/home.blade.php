@@ -29,6 +29,14 @@
                     <a class="chip" href="{{ $filter(['type' => 'agency']) }}">Agencies</a>
                 </nav>
 
+                @foreach ($featured as $name => $listings)
+                    <section class="mt-8" aria-labelledby="tier-{{ $loop->index }}">
+                        <h2 id="tier-{{ $loop->index }}" class="border-b border-line pb-3">{{ $name }}</h2>
+                        <ul class="listing-grid mt-4">@foreach ($listings as $listing)<x-listing-card :listing="$listing" />@endforeach</ul>
+                    </section>
+                @endforeach
+                @if ($featured)<p class="mt-3 text-xs text-muted">Featured listings are placed higher. This is not a check or an endorsement.</p>@endif
+
                 <section class="mt-8" aria-labelledby="recent">
                     <div class="flex items-baseline justify-between gap-4 border-b border-line pb-3">
                         <h2 id="recent">Newly added</h2>

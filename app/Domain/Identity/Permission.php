@@ -14,4 +14,5 @@ enum Permission: string
     case ManagePages = 'pages.manage';
     case ReviewVerifications = 'verifications.review';
     case ViewHorizon = 'horizon.view';
+    case ManageTiers = 'tiers.manage';
 }

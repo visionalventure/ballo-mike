@@ -1,5 +1,10 @@
 # Implementation status
 
+## Listing tiers, stage 1 (2026-12-28)
+Staff-assigned placement per country, no money; see vip-tiers-plan.md. Verified: 168 Pest tests, Pint,
+PHPStan and a browser run. Not verified: concurrent assignment under load (the limit relies on a row
+lock, tested one request at a time). Run the roles seeder after deploying, for `tiers.manage`.
+
 ## Phase 3: search built, Gate 3 awaiting approval (2026-12-28)
 Owner moved to search after Phase 2. Text search, filters, suggestions, saved searches and email
 alerts; see decisions/0004. Verified: 159 Pest tests (search tests against a real Meilisearch), Pint,

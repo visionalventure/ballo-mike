@@ -9,6 +9,7 @@ use App\Domain\Locations\Models\Country;
 use App\Domain\Media\Models\Media;
 use App\Domain\Profiles\ProfileStatus;
 use App\Domain\Services\Models\Service;
+use App\Domain\Tiers\Models\TierAssignment;
 use App\Domain\Verification\Models\Verification;
 use Database\Factories\ProfileFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -42,6 +44,7 @@ use Illuminate\Support\Facades\DB;
  * @property Country $country
  * @property User $owner
  * @property Agency|null $agency
+ * @property TierAssignment|null $currentTier
  */
 class Profile extends Model
 {
@@ -88,6 +91,12 @@ class Profile extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(Media::class)->where('status', 'approved')->whereNotNull('owner_approved_at')->orderBy('position')->orderBy('id');
+    }
+
+    /** @return HasOne<TierAssignment, $this> the placement running now, if any */
+    public function currentTier(): HasOne
+    {
+        return $this->hasOne(TierAssignment::class)->current()->latest('starts_at');
     }
 
     /** @return BelongsTo<GenderOption, $this> */

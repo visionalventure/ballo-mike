@@ -15,6 +15,10 @@
     <h1 class="break-words">{{ $profile->display_name }} <span class="badge {{ $status === 'published' ? 'badge-on' : '' }}">{{ $profile->status->label() }}</span></h1>
     <p class="text-sm text-muted">{{ $profile->country->name }} · <a href="{{ route('account.listings.preview', $profile) }}">Preview</a></p>
 
+    @if ($profile->currentTier)
+        <p class="mt-2 text-sm">Featured as <strong>{{ $profile->currentTier->tier->name }}</strong> until {{ $profile->currentTier->ends_at->toFormattedDateString() }}.</p>
+    @endif
+
     @if ($profile->status_reason)
         <p role="alert" class="mt-4 rounded-control border border-danger p-3 text-sm text-danger">Moderator note: {{ $profile->status_reason }}</p>
     @endif

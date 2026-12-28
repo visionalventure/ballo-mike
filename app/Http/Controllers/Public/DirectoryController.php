@@ -11,6 +11,7 @@ use App\Domain\Profiles\Models\Profile;
 use App\Domain\Search\Criteria;
 use App\Domain\Search\ListingSearch;
 use App\Domain\Services\Models\ServiceCategory;
+use App\Domain\Tiers\Models\ListingTier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,7 +21,7 @@ use Illuminate\Http\Response;
 
 class DirectoryController
 {
-    public const CARD = ['cities', 'country', 'agency', 'photos', 'owner', 'contacts'];
+    public const CARD = ['cities', 'country', 'agency', 'photos', 'owner', 'contacts', 'currentTier.tier'];
 
     public function home(): View
     {
@@ -34,8 +35,28 @@ class DirectoryController
             'regions' => $this->places($country),
             'genders' => $country ? $country->genders()->where('enabled', true)->get() : collect(),
             'total' => $listings ? (clone $listings)->count() : 0,
+            'featured' => $country ? $this->featured($country) : [],
             'recent' => $listings ? $listings->with(self::CARD)->latest('published_at')->limit(12)->get() : collect(),
         ]);
+    }
+
+    /** @return array<string, Collection<int, Profile>> tier name => its listings, highest tier first */
+    private function featured(Country $country): array
+    {
+        $sections = [];
+
+        foreach (ListingTier::where('country_id', $country->id)->where('enabled', true)->orderByDesc('rank')->orderBy('name')->get() as $tier) {
+            $query = Profile::query()->visibleToPublic()->with(self::CARD)
+                ->whereHas('currentTier', fn (Builder $a) => $a->where('tier_id', $tier->id));
+            ListingSearch::featuredFirst($query);
+            $listings = $query->limit(12)->get();
+
+            if ($listings->isNotEmpty()) {
+                $sections[$tier->name] = $listings;
+            }
+        }
+
+        return $sections;
     }
 
     /** @return Collection<int, Region> */

@@ -37,9 +37,28 @@ class ListingSearch
             $query->orderByRaw($lowest.($criteria->sort === 'price_low' ? ' asc' : ' desc').' nulls last', [$criteria->country->currency_code]);
         } elseif ($ranked) {
             $query->orderByRaw('array_position(?::uuid[], profiles.id)', ['{'.implode(',', $ranked).'}']);
+        } elseif ($criteria->country && $criteria->text === '') {
+            self::featuredFirst($query);
         }
 
         return $query->latest('profiles.published_at')->latest('profiles.id');
+    }
+
+    /**
+     * Higher tiers first. Within a tier the order changes daily, so nobody is always on top.
+     * Ranks are only comparable inside one country.
+     *
+     * @param  Builder<Profile>  $query
+     */
+    public static function featuredFirst(Builder $query): void
+    {
+        $rank = '(select t.rank from tier_assignments a join listing_tiers t on t.id = a.tier_id
+            where a.profile_id = profiles.id and a.cancelled_at is null and a.starts_at <= ? and a.ends_at > ? and t.enabled
+            order by a.starts_at desc limit 1)';
+        $now = [now(), now()];
+
+        $query->orderByRaw($rank.' desc nulls last', $now)
+            ->orderByRaw('case when '.$rank.' is not null then md5(profiles.id::text || ?) end', [...$now, today()->toDateString()]);
     }
 
     /** @param Builder<Profile> $query */
