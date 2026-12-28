@@ -1,0 +1,56 @@
+@props(['title' => null, 'narrow' => false])
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="flex min-h-screen flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-10 focus:bg-surface focus:p-3">Skip to content</a>
+    <header class="border-b border-line bg-surface">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 px-4 py-2">
+            <a href="{{ route('home') }}" class="font-display py-2 text-2xl no-underline">{{ config('app.name') }}</a>
+            <nav aria-label="Main" class="flex flex-wrap items-center gap-x-2">
+                @auth
+                    <a class="nav-link" href="{{ route('account') }}">Account</a>
+                    <a class="nav-link" href="{{ route('account.security') }}">Security</a>
+                    @can('admin.access')
+                        <a class="nav-link" href="{{ route('admin.dashboard') }}">Admin</a>
+                    @endcan
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="nav-link cursor-pointer">Sign out</button>
+                    </form>
+                @else
+                    <a class="nav-link" href="{{ route('login') }}">Sign in</a>
+                    <a class="btn" href="{{ route('register') }}">Create account</a>
+                @endauth
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="mx-auto w-full flex-1 px-4 py-8 sm:py-12 {{ $narrow ? 'max-w-md' : 'max-w-5xl' }}">
+        @if (session('status'))
+            @php($fortifyStatus = [
+                'two-factor-authentication-enabled' => 'Scan the code below, then confirm it to finish.',
+                'two-factor-authentication-confirmed' => 'Two-factor authentication is on.',
+                'two-factor-authentication-disabled' => 'Two-factor authentication is off.',
+                'recovery-codes-generated' => 'New recovery codes created.',
+                'password-updated' => 'Password updated.',
+                'verification-link-sent' => 'A new verification link has been sent.',
+            ])
+            <p role="status" class="mb-6 rounded-control border border-success bg-surface p-3 text-sm">{{ $fortifyStatus[session('status')] ?? session('status') }}</p>
+        @endif
+        @if ($errors->any())
+            <div role="alert" class="mb-6 rounded-control border border-danger bg-surface p-3 text-sm text-danger">
+                <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+            </div>
+        @endif
+        {{ $slot }}
+    </main>
+
+    <footer class="border-t border-line px-4 py-6 text-center text-sm text-muted">For adults aged 18 and over.</footer>
+</body>
+</html>

@@ -19,3 +19,9 @@ foreign keys everywhere; statuses as text with CHECK constraints; audit and hist
 
 Soft delete: users, profiles, agencies only, each with a purge deadline. Safety evidence can be placed
 on legal hold, which blocks purge. Full columns are defined in migrations per phase.
+
+Per-country rule (owner decision): service_categories carries country_id (unique country_id+slug);
+services, rates and profiles hang off a country, and cross-country references must be rejected.
+
+Built in Phase 0: users, sessions, roles and permissions, audit_logs, countries, jurisdiction_rules,
+service_categories.

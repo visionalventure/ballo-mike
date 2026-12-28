@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_DB: exct_test, POSTGRES_USER: test, POSTGRES_PASSWORD: test }
+        ports: ['55432:5432']
+        options: --health-cmd "pg_isready -U test" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: 'pdo_pgsql, redis, intl, bcmath, gd, pcntl, zip', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci && npm run build
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - run: php artisan test
+      - name: Migrations apply, roll back and re-apply
+        env:
+          APP_KEY: base64:dGVzdC1rZXktbm90LWEtc2VjcmV0LTEyMzQ1Njc4OTA=
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 55432
+          DB_DATABASE: exct_test
+          DB_USERNAME: test
+          DB_PASSWORD: test
+        run: php artisan migrate:fresh --force && php artisan migrate:rollback --force && php artisan migrate --force --seed
+      - run: composer audit
+      - run: npm audit --audit-level=high
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/php/Dockerfile --target production -t exct-app:ci .
+      - run: docker build -f docker/php/Dockerfile --target web -t exct-web:ci .

@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Domain\Identity\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Traits\HasRoles;
+
+/**
+ * @property string $id
+ * @property string $name
+ * @property string $email
+ * @property Carbon|null $suspended_at
+ * @property Carbon|null $two_factor_confirmed_at
+ */
+class User extends Authenticatable implements MustVerifyEmailContract
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, HasUuids, MustVerifyEmail, Notifiable, TwoFactorAuthenticatable;
+
+    protected string $guard_name = 'web';
+
+    protected $fillable = ['name', 'email', 'password'];
+
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
+
+    /** A freshly created model must answer for these without a reload (strict mode). */
+    protected $attributes = [
+        'email_verified_at' => null,
+        'suspended_at' => null,
+        'two_factor_secret' => null,
+        'two_factor_recovery_codes' => null,
+        'two_factor_confirmed_at' => null,
+        'remember_token' => null,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'two_factor_confirmed_at' => 'datetime',
+            'adult_attested_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    protected static function newFactory(): UserFactory
+    {
+        return UserFactory::new();
+    }
+}

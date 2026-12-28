@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Domain\Audit\Models\AuditLog;
+use App\Domain\Identity\Models\User;
+use App\Domain\Locations\Models\Country;
+use Illuminate\Contracts\View\View;
+
+class DashboardController
+{
+    public function __invoke(): View
+    {
+        return view('admin.dashboard', [
+            'stats' => [
+                'Users' => User::count(),
+                'New in 7 days' => User::where('created_at', '>=', now()->subDays(7))->count(),
+                'Countries entered' => Country::count(),
+                'Countries open' => Country::query()->available()->count(),
+            ],
+        ]);
+    }
+
+    public function audit(): View
+    {
+        return view('admin.audit', ['entries' => AuditLog::query()->latest('created_at')->latest('id')->paginate(50)]);
+    }
+}

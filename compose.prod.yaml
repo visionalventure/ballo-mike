@@ -1,0 +1,52 @@
+# Not yet deployed anywhere. TLS terminates in front of "web"; see docs/deployment.md.
+x-app: &app
+  image: exct-app:${APP_VERSION:?set APP_VERSION}
+  build: { context: ., dockerfile: docker/php/Dockerfile, target: production }
+  env_file: .env.production
+  restart: unless-stopped
+  networks: [internal, egress]
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  app: *app
+  horizon:
+    <<: *app
+    command: php artisan horizon
+  scheduler:
+    <<: *app
+    command: php artisan schedule:work
+  web:
+    image: exct-web:${APP_VERSION:?set APP_VERSION}
+    build: { context: ., dockerfile: docker/php/Dockerfile, target: web }
+    restart: unless-stopped
+    ports: ['127.0.0.1:8080:80']
+    networks: [internal, egress]
+    depends_on: [app]
+    healthcheck: { test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1/nginx-health'], interval: 10s }
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?}
+      POSTGRES_USER: ${DB_USERNAME:?}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    networks: [internal]
+    healthcheck: { test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER'], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: ['redisdata:/data']
+    networks: [internal]
+    healthcheck: { test: ['CMD', 'redis-cli', 'ping'], interval: 5s, retries: 10 }
+
+networks:
+  internal: { internal: true }
+  egress: {}
+
+volumes:
+  pgdata:
+  redisdata:

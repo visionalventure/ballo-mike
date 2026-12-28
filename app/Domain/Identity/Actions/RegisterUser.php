@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Domain\Identity\Actions;
+
+use App\Domain\Audit\Actions\RecordAudit;
+use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Notifications\AccountAlreadyExists;
+use App\Domain\Identity\Role;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+class RegisterUser
+{
+    public function __construct(private RecordAudit $audit) {}
+
+    /** Behaves identically to the caller whether or not the address is taken. */
+    public function __invoke(string $name, string $email, string $password): void
+    {
+        $existing = User::where('email', $email)->first();
+
+        if ($existing) {
+            Hash::make($password); // keep timing comparable
+            $existing->notify(new AccountAlreadyExists);
+
+            return;
+        }
+
+        try {
+            $user = DB::transaction(function () use ($name, $email, $password) {
+                $user = new User(compact('name', 'email', 'password'));
+                $user->forceFill(['adult_attested_at' => now()])->save();
+                $user->assignRole(Role::RegisteredUser->value);
+                ($this->audit)('auth.registered', $user, actorId: $user->id);
+
+                return $user;
+            });
+        } catch (UniqueConstraintViolationException) {
+            return; // lost a race with an identical registration
+        }
+
+        $user->sendEmailVerificationNotification();
+    }
+}

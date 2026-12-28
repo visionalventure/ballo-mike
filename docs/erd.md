@@ -14,6 +14,8 @@ erDiagram
     regions ||--o{ cities : contains
     counties |o--o{ cities : contains
     countries ||--o| jurisdiction_rules : governed_by
+    countries ||--o{ service_categories : defines
+    countries ||--o{ profiles : lists
     service_categories ||--o{ services : groups
     profiles ||--o{ profile_services : offers
     services ||--o{ profile_services : listed
