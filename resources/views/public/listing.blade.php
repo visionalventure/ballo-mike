@@ -9,7 +9,7 @@
             @if ($city = $profile->cities->first()) / <a href="{{ route('browse.city', [strtolower($profile->country->iso_code), $city->slug]) }}">{{ $city->name }}</a>@endif
         </nav>
     @endif
-    <h1 class="mt-1 break-words">{{ $profile->display_name }}</h1>
+    <h1 class="font-display mt-1 break-words">{{ $profile->display_name }}</h1>
     <p class="text-muted">{{ collect([$profile->gender?->name, $profile->owner->age() ? $profile->owner->age().' years old' : null])->filter()->join(', ') }}</p>
     <p class="text-muted">{{ $profile->cities->first()?->name }}, {{ $profile->country->name }}
         @if ($profile->agency) · With <a href="{{ route('agency', $profile->agency->slug) }}">{{ $profile->agency->name }}</a>@endif</p>

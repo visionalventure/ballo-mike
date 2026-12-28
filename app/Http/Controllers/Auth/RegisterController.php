@@ -6,6 +6,7 @@ use App\Domain\Content\Models\SitePage;
 use App\Domain\Identity\AccountType;
 use App\Domain\Identity\Actions\RegisterUser;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Profiles\Models\Profile;
 use App\Domain\Services\Models\Service;
 use App\Http\Requests\RegisterRequest;
 use Illuminate\Contracts\View\View;
@@ -17,7 +18,10 @@ class RegisterController
 {
     public function choose(): View
     {
-        return view('auth.choose');
+        // Only real, public listings. Nothing is shown when there are none.
+        return view('auth.choose', [
+            'recent' => Profile::query()->visibleToPublic()->with(['cities', 'country'])->latest('published_at')->first(),
+        ]);
     }
 
     public function create(Request $request, string $type): View

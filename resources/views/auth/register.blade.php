@@ -4,9 +4,7 @@
         <p class="text-sm"><a href="{{ route('register') }}">All account types</a></p>
         <h1>{{ $profile ? 'Create your profile' : ($type->value === 'agency' ? 'Agency account' : 'Browsing account') }}</h1>
         @if ($type->value !== 'browse')
-            <ol class="mt-3 flex flex-wrap gap-x-4 text-sm text-muted" aria-label="Steps">
-                <li aria-current="step" class="font-semibold text-ink">1. Your details</li><li>2. Identity check</li><li>3. {{ $profile ? 'Review and publish' : 'Register your agency' }}</li>
-            </ol>
+            <x-steps :current="1" :steps="['Your details', 'Identity check', $profile ? 'Review and publish' : 'Register your agency']" />
         @endif
 
         @if ($countries->isEmpty())

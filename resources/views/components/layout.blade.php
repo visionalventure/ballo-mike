@@ -4,6 +4,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#111113">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     @if ($description)<meta name="description" content="{{ $description }}">
     <meta property="og:description" content="{{ $description }}">@endif

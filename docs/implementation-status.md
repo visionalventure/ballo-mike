@@ -4,7 +4,7 @@
 Account choice (own profile with quick or full set-up, agency, browsing), per-country gender options,
 date of birth and age, saved profiles, agency-prepared drafts. Verified: 129 Pest tests, Pint, PHPStan
 and a browser run from sign-up to published profile. Not done: the profile photo step, plans and payment,
-and the dark visual style of the owner's reference screenshots.
+and listing photos on the sign-up side panel. The interface is now dark, after the owner's screenshots.
 
 ## Phase 2: identity check done; listing photos not started (2026-12-28)
 Registration asks for country and WhatsApp number. Staff check photo ID in the backend and approve the

@@ -2,18 +2,21 @@
 
 Source of truth: `resources/css/app.css` (`@theme` tokens and component classes).
 
+Dark only, following the owner's reference screenshots.
+
 | Token | Value | Use |
 |---|---|---|
-| canvas / surface | #faf8f5 / #ffffff | page / cards and header |
-| ink / muted | #1c1a19 / #5f5955 | text / secondary text |
-| line | #e7e2dc | borders |
-| accent / accent-strong | #7a2e3a / #5e222c | primary actions, focus |
-| success / danger | #1f6b45 / #a3231f | state, always with text |
-| font-display / font-sans | system serif / system sans | headings / everything else |
-| radius control / card | 0.5rem / 0.875rem | |
+| canvas / surface / raised | #111113 / #19191c / #212125 | page / cards / fields, hover |
+| ink / muted | #f2f0ef / #a9a6a3 | text / secondary text |
+| line / field | #303036 / #6e6e77 | dividers / control borders |
+| accent / accent-strong | #b31328 / #8f0f20 | primary actions (white text), selection |
+| accent-soft | #ff6b7f | accent-coloured text and focus rings on dark |
+| success / danger | #5fd39a / #ff8f87 | state, always with text |
+| font-display / font-sans | system serif / system sans | profile names / everything else |
+| radius control / card | 0.375rem / 0.625rem | |
 
 Components: `.btn`, `.btn-quiet`, `.input`, `.label`, `.card`, `.badge`, `.badge-on`, `.nav-link`,
-`.table`, `<x-layout>`, `<x-field>`.
+`.eyebrow`, `.table`, `<x-layout>`, `<x-field>`, `<x-steps>`.
 
 Breakpoints are Tailwind defaults; design from 360px up. Targets are at least 44px. Focus is always
 visible, there is a skip link, wide tables scroll inside a focusable region, and errors are tied to
