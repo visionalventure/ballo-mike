@@ -13,20 +13,37 @@ use App\Domain\Search\ListingSearch;
 use App\Domain\Services\Models\ServiceCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class DirectoryController
 {
-    private const CARD = ['cities', 'country', 'agency', 'photos'];
+    public const CARD = ['cities', 'country', 'agency', 'photos', 'owner', 'contacts'];
 
     public function home(): View
     {
+        $countries = Country::query()->available()->orderBy('name')->get();
+        // Listings, places and filters all belong to one country, so the front page shows one.
+        $country = $countries->first();
+        $listings = $country ? Profile::query()->visibleToPublic()->where('profiles.country_id', $country->id) : null;
+
         return view('public.home', [
-            'countries' => Country::query()->available()->with(['cities' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get(),
-            'recent' => Profile::query()->visibleToPublic()->with(self::CARD)->latest('published_at')->limit(8)->get(),
+            'countries' => $countries, 'country' => $country,
+            'regions' => $this->places($country),
+            'genders' => $country ? $country->genders()->where('enabled', true)->get() : collect(),
+            'total' => $listings ? (clone $listings)->count() : 0,
+            'recent' => $listings ? $listings->with(self::CARD)->latest('published_at')->limit(12)->get() : collect(),
         ]);
+    }
+
+    /** @return Collection<int, Region> */
+    private function places(?Country $country): Collection
+    {
+        return $country
+            ? Region::where('country_id', $country->id)->with(['cities' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get()
+            : new Collection;
     }
 
     public function browse(Request $request, ListingSearch $search, ?string $iso = null, ?string $citySlug = null): View
@@ -42,6 +59,7 @@ class DirectoryController
             'cities' => $country ? City::where('country_id', $country->id)->orderBy('name')->get() : collect(),
             'categories' => $country ? ServiceCategory::where('country_id', $country->id)->where('enabled', true)->orderBy('name')->get() : collect(),
             'genders' => $country ? $country->genders()->where('enabled', true)->get() : collect(),
+            'places' => $this->places($country),
         ]);
     }
 

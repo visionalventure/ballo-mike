@@ -115,3 +115,12 @@ it('adds places only within the right country', function () {
     $this->get("/admin/countries/{$this->country->id}/places")->assertOk()->assertSee('Alpha');
     $this->get("/admin/countries/{$this->country->id}")->assertOk()->assertSee('Sample service');
 });
+
+it('offers contact from a card without printing it', function () {
+    $profile = published($this->country);
+    $profile->contacts()->updateOrCreate(['method' => 'phone'], ['value' => '+15550100123', 'is_public' => true]);
+
+    foreach (['/', '/browse?country=ZZ'] as $url) {
+        $this->get($url)->assertOk()->assertSee('Show contact')->assertSee('Sample City')->assertDontSee('+15550100123');
+    }
+});

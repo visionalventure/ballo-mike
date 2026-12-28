@@ -6,7 +6,7 @@
     @if ($listings->isEmpty())
         <p class="card mt-4 text-muted">This agency has no published listings.</p>
     @else
-        <ul class="mt-4 grid gap-4 sm:grid-cols-2">@foreach ($listings as $listing)<x-listing-card :listing="$listing" />@endforeach</ul>
+        <ul class="listing-grid mt-4">@foreach ($listings as $listing)<x-listing-card :listing="$listing" />@endforeach</ul>
         <div class="mt-6">{{ $listings->links() }}</div>
     @endif
 </x-layout>

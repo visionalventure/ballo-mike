@@ -61,3 +61,23 @@ if (search) {
         }, 250);
     });
 }
+
+// Narrow the list of places as someone types.
+const placeFilter = document.querySelector('[data-place-filter]');
+
+placeFilter?.addEventListener('input', () => {
+    const wanted = placeFilter.value.trim().toLowerCase();
+
+    for (const group of document.querySelectorAll('[data-place-group]')) {
+        const regionMatches = group.querySelector('summary').textContent.toLowerCase().includes(wanted);
+        let shown = 0;
+
+        for (const place of group.querySelectorAll('[data-place]')) {
+            place.hidden = !regionMatches && !place.textContent.toLowerCase().includes(wanted);
+            shown += place.hidden ? 0 : 1;
+        }
+
+        group.hidden = shown === 0;
+        group.querySelector('details').open = wanted !== '' && shown > 0;
+    }
+});

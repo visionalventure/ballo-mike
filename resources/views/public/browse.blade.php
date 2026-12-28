@@ -2,10 +2,13 @@
 @php($city = $criteria->city)
 @php($place = $city ? $city->name.', '.$country->name : $country?->name)
 @php($filtered = collect($criteria->toArray())->except(['country', 'city'])->isNotEmpty())
-<x-layout :title="$place ? 'Listings in '.$place : 'Browse'"
+<x-layout wide :title="$place ? 'Listings in '.$place : 'Browse'"
     :description="$place ? 'Reviewed listings in '.$place.'.' : 'Browse reviewed listings by country and city.'"
     :canonical="$city ? route('browse.city', [strtolower($country->iso_code), $city->slug]) : ($country ? route('browse.country', strtolower($country->iso_code)) : route('browse'))"
     :noindex="$filtered">
+    <div class="{{ $country ? 'grid gap-6 lg:grid-cols-[15rem_1fr]' : '' }}">
+    @if ($country)<x-places :countries="$countries" :country="$country" :regions="$places" :city="$city" />@endif
+    <div class="min-w-0">
     <nav aria-label="Breadcrumb" class="text-sm">
         <a href="{{ route('browse') }}">Browse</a>
         @if ($country) / <a href="{{ route('browse.country', strtolower($country->iso_code)) }}">{{ $country->name }}</a>@endif
@@ -94,7 +97,9 @@
             <p class="mt-2 text-muted">Try a wider area or remove a filter.</p>
         </div>
     @else
-        <ul class="mt-2 grid gap-4 sm:grid-cols-2">@foreach ($listings as $listing)<x-listing-card :listing="$listing" />@endforeach</ul>
+        <ul class="listing-grid mt-2">@foreach ($listings as $listing)<x-listing-card :listing="$listing" />@endforeach</ul>
         <div class="mt-6">{{ $listings->links() }}</div>
     @endif
+    </div>
+    </div>
 </x-layout>

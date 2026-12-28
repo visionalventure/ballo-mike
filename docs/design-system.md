@@ -22,3 +22,5 @@ Breakpoints are Tailwind defaults; design from 360px up. Targets are at least 44
 visible, there is a skip link, wide tables scroll inside a focusable region, and errors are tied to
 fields with `aria-describedby`. No motion beyond colour transitions. A WCAG 2.2 AA audit is Phase 8;
 this is not yet one.
+
+Listings show as portrait photo cards (`.listing-grid`), with places for one country in a side column, `.chip` quick filters and `.pill` photo labels. Cards never print contact details; "Show contact" posts to the rate-limited reveal.

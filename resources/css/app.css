@@ -44,6 +44,9 @@
     .card { @apply rounded-card border border-line bg-surface p-5 shadow-sm sm:p-7; }
     .badge { @apply inline-block font-sans align-middle tracking-normal rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted; }
     .badge-on { @apply border-success text-success; }
+    .chip { @apply inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-sm no-underline hover:bg-raised aria-[current]:border-accent; }
+    .pill { @apply absolute rounded-full bg-canvas/85 px-2.5 py-0.5 text-xs font-medium; }
+    .listing-grid { @apply grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4; }
     .nav-link { @apply inline-flex min-h-11 items-center px-2 text-sm text-muted no-underline hover:text-ink; }
     .eyebrow { @apply text-xs font-semibold uppercase tracking-widest text-muted; }
     .table { @apply w-full text-left text-sm [&_td]:border-t [&_td]:border-line [&_td]:py-3 [&_td]:pr-4 [&_th]:py-2 [&_th]:pr-4 [&_th]:font-medium [&_th]:text-muted; }

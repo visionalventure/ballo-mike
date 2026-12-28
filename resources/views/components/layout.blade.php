@@ -1,4 +1,4 @@
-@props(['title' => null, 'narrow' => false, 'description' => null, 'canonical' => null, 'noindex' => false])
+@props(['title' => null, 'narrow' => false, 'wide' => false, 'description' => null, 'canonical' => null, 'noindex' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -17,7 +17,7 @@
 <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-10 focus:bg-surface focus:p-3">Skip to content</a>
     <header class="border-b border-line bg-surface">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 px-4 py-2">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-2">
             <a href="{{ route('home') }}" class="font-display py-2 text-2xl no-underline">{{ config('app.name') }}</a>
             <nav aria-label="Main" class="flex flex-wrap items-center gap-x-2">
                 <a class="nav-link" href="{{ route('browse') }}">Browse</a>
@@ -36,13 +36,13 @@
                     </form>
                 @else
                     <a class="nav-link" href="{{ route('login') }}">Sign in</a>
-                    <a class="btn" href="{{ route('register') }}">Create account</a>
+                    <a class="btn" href="{{ route('register') }}">Post a listing</a>
                 @endauth
             </nav>
         </div>
     </header>
 
-    <main id="main" class="mx-auto w-full flex-1 px-4 py-8 sm:py-12 {{ $narrow ? 'max-w-md' : 'max-w-5xl' }}">
+    <main id="main" class="mx-auto w-full flex-1 px-4 py-8 sm:py-12 {{ $narrow ? 'max-w-md' : ($wide ? 'max-w-7xl' : 'max-w-5xl') }}">
         @if (session('status'))
             @php($fortifyStatus = [
                 'two-factor-authentication-enabled' => 'Scan the code below, then confirm it to finish.',

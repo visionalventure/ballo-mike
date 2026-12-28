@@ -1,50 +1,51 @@
-<x-layout description="A moderated directory of adults, organised by country.">
-    <section class="max-w-2xl">
-        <h1>A private, moderated directory</h1>
-        <p class="mt-4 text-lg text-muted">Listings are organised by country, reviewed by a person before they appear, and each country opens only after legal review.</p>
-    </section>
-
-    @if ($countries->isNotEmpty())
-        <form method="GET" action="{{ route('browse') }}" class="card mt-8 flex flex-wrap items-end gap-3">
-            <div class="min-w-52 flex-1">
-                <label class="label" for="country">Country</label>
-                <select class="input" id="country" name="country">
-                    @foreach ($countries as $country)<option value="{{ $country->iso_code }}">{{ $country->name }}</option>@endforeach
-                </select>
-            </div>
-            <div class="min-w-52 flex-1">
-                <label class="label" for="q">Search (optional)</label>
-                <input class="input" id="q" name="q" type="search" maxlength="100" placeholder="Name, city or service">
-            </div>
-            <button class="btn">Browse listings</button>
-        </form>
-    @endif
-
-    @if ($recent->isNotEmpty())
-        <section class="mt-10" aria-labelledby="recent">
-            <h2 id="recent">Recently published</h2>
-            <ul class="mt-4 grid gap-4 sm:grid-cols-2">@foreach ($recent as $listing)<x-listing-card :listing="$listing" />@endforeach</ul>
+<x-layout wide description="A moderated directory of adults, organised by country.">
+    @if (! $country)
+        <section class="max-w-2xl">
+            <h1>A private, moderated directory</h1>
+            <p class="mt-4 text-lg text-muted">Listings are organised by country, reviewed by a person before they appear, and each country opens only after legal review.</p>
+            <p class="mt-6 text-muted">The directory is not open in any country yet.</p>
         </section>
-    @endif
+    @else
+        <div class="grid gap-6 lg:grid-cols-[15rem_1fr]">
+            <x-places :countries="$countries" :country="$country" :regions="$regions" />
 
-    <section class="mt-10" aria-labelledby="places">
-        <h2 id="places">Where we are available</h2>
-        @forelse ($countries as $country)
-            <div class="mt-4">
-                <h3 class="text-lg"><a href="{{ route('browse.country', strtolower($country->iso_code)) }}">{{ $country->name }}</a></h3>
-                <ul class="flex flex-wrap gap-x-2">
-                    @foreach ($country->cities->take(12) as $city)
-                        <li><a class="nav-link" href="{{ route('browse.city', [strtolower($country->iso_code), $city->slug]) }}">{{ $city->name }}</a></li>
-                    @endforeach
-                </ul>
+            <div class="min-w-0">
+                <h1>Listings in {{ $country->name }}</h1>
+                <p class="mt-2 text-muted">Reviewed by a person before they appear.</p>
+
+                <form method="GET" action="{{ route('browse') }}" role="search" class="mt-4 flex gap-2">
+                    <input type="hidden" name="country" value="{{ $country->iso_code }}">
+                    <label class="min-w-0 flex-1"><span class="sr-only">Search</span>
+                        <input class="input" name="q" type="search" maxlength="100" placeholder="Name, city or service"></label>
+                    <button class="btn">Search</button>
+                </form>
+
+                @php($filter = fn (array $extra = []) => route('browse', ['country' => $country->iso_code] + $extra))
+                <nav aria-label="Quick filters" class="mt-3 flex flex-wrap gap-2">
+                    <a class="chip" href="{{ $filter() }}">All</a>
+                    <a class="chip" href="{{ $filter(['since' => 7]) }}">New this week</a>
+                    @foreach ($genders as $gender)<a class="chip" href="{{ $filter(['gender' => $gender->slug]) }}">{{ $gender->name }}</a>@endforeach
+                    <a class="chip" href="{{ $filter(['type' => 'individual']) }}">Independent</a>
+                    <a class="chip" href="{{ $filter(['type' => 'agency']) }}">Agencies</a>
+                </nav>
+
+                <section class="mt-8" aria-labelledby="recent">
+                    <div class="flex items-baseline justify-between gap-4 border-b border-line pb-3">
+                        <h2 id="recent">Newly added</h2>
+                        <a class="text-sm" href="{{ $filter() }}">See all {{ $total }}</a>
+                    </div>
+                    @if ($recent->isEmpty())
+                        <p class="mt-4 text-muted">No listings here yet.</p>
+                    @else
+                        <ul class="listing-grid mt-4">@foreach ($recent as $listing)<x-listing-card :listing="$listing" />@endforeach</ul>
+                    @endif
+                </section>
+
+                <section class="card mt-10" aria-labelledby="trust">
+                    <h2 id="trust">Before anything is published</h2>
+                    <p class="mt-2 text-muted">The checks required in {{ $country->name }} must be complete, and a moderator reviews the text and every photo. <a href="{{ route('safety') }}">How we handle safety</a>.</p>
+                </section>
             </div>
-        @empty
-            <p class="mt-3 text-muted">The directory is not open in any country yet.</p>
-        @endforelse
-    </section>
-
-    <section class="card mt-10" aria-labelledby="trust">
-        <h2 id="trust">Before anything is published</h2>
-        <p class="mt-2 text-muted">The listed person manages their own listing, the checks required in their country must be complete, and a moderator reviews the text. <a href="{{ route('safety') }}">How we handle safety</a>.</p>
-    </section>
+        </div>
+    @endif
 </x-layout>

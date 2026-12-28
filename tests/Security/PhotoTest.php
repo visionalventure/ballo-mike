@@ -68,7 +68,7 @@ it('keeps a photo private until a moderator approves it, without its metadata', 
     $response = $this->get($media->url())->assertOk();
     expect($response->headers->get('Cache-Control'))->toContain('public');
     $this->get("/listings/{$profile->slug}")->assertSee($media->url('large'));
-    $this->get('/browse')->assertSee($media->url('thumb'));
+    $this->get('/browse')->assertSee($media->url('card'));
 });
 
 it('takes the picture down with its listing', function () {
