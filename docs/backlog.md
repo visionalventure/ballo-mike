@@ -1,13 +1,21 @@
 # Backlog
 
-## Phase 1
-Regions, counties and cities per country; services and rates per category (country currency); profiles
-and agencies; publication state machine; public pages; user_profiles; Livewire and Alpine.
+## Decisions for the owner
+- Editing an approved or published listing hides it until it is reviewed again. Keeping the old version
+  visible while changes wait would need stored revisions.
+
+## Deferred from Phase 1
+- Photos and verification (Phase 2); search and sorting (3); reviews, report button (4); featured
+  listings (5). There is no way to report a listing yet, so do not open to the public before Phase 4.
+- No screen to delete or rename places, services or categories, or to delete a listing or agency.
+- Agency owners cannot withdraw a pending invitation; it expires after seven days.
+- No user_profiles table: nothing needs one yet.
+- Moderators are not emailed about new submissions, and owners not about decisions.
 
 ## Gaps left by Phase 0
-- No way to assign moderator, verification or finance roles (only console super admin). Needs a user screen.
+- Staff roles are assigned from the console (`app:assign-role`). Needs a user screen.
 - Name and email cannot be changed yet.
-- Terms and privacy pages do not exist, so registration records no consent. Required before real users.
+- Terms and privacy text has not been written. Once published in the backend, registration records consent.
 - Breached-password check not enabled (it calls an external service; owner decision).
 - Country name and currency cannot be edited, and countries cannot be deleted.
 - Horizon is served without the CSP.

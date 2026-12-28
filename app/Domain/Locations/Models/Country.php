@@ -35,6 +35,18 @@ class Country extends Model
         return $this->hasMany(ServiceCategory::class);
     }
 
+    /** @return HasMany<Region, $this> */
+    public function regions(): HasMany
+    {
+        return $this->hasMany(Region::class);
+    }
+
+    /** @return HasMany<City, $this> */
+    public function cities(): HasMany
+    {
+        return $this->hasMany(City::class);
+    }
+
     /**
      * The only definition of "open to the public". Anything public must go through it.
      *

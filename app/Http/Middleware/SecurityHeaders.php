@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
@@ -22,7 +23,8 @@ class SecurityHeaders
 
         // Horizon ships inline assets; it is behind its own gate.
         if (! $request->is('horizon*')) {
-            $headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; "
+            $nonce = ($value = Vite::cspNonce()) ? " 'nonce-{$value}'" : '';
+            $headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'{$nonce}; style-src 'self'{$nonce}; "
                 ."img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
         }
 

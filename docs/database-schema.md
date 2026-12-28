@@ -25,3 +25,9 @@ services, rates and profiles hang off a country, and cross-country references mu
 
 Built in Phase 0: users, sessions, roles and permissions, audit_logs, countries, jurisdiction_rules,
 service_categories.
+
+Built in Phase 1: regions, counties, cities, services, agencies, agency_members, agency_invitations,
+profiles, profile_locations, profile_services, rates, profile_contact_preferences,
+profile_status_history, verifications, site_pages, consent_logs. `verifications` replaces the proposed
+request and age tables until Phase 2 designs the provider workflow; it stores outcomes only.
+Same-country links are enforced by composite foreign keys on (id, country_id).

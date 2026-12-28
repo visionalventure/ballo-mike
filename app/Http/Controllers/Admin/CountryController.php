@@ -34,7 +34,7 @@ class CountryController
     public function show(Country $country): View
     {
         return view('admin.countries.show', [
-            'country' => $country->load(['rule', 'categories' => fn ($query) => $query->orderBy('name')]),
+            'country' => $country->load(['rule', 'categories' => fn ($query) => $query->orderBy('name'), 'categories.services' => fn ($query) => $query->orderBy('name')]),
         ]);
     }
 

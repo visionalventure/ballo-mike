@@ -3,6 +3,11 @@
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Role;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Profiles\Actions\TransitionProfile;
+use App\Domain\Profiles\Models\Profile;
+use App\Domain\Profiles\ProfileStatus;
+use App\Domain\Services\Models\Service;
+use App\Domain\Verification\Models\Verification;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -40,4 +45,55 @@ function approvedRules(array $overrides = []): array
         'minimum_age' => 18,
         'required_verifications' => ['age', 'identity'],
     ], $overrides);
+}
+
+/** An open, fictional country with one city and one service. */
+function openCountry(string $iso = 'ZZ', string $name = 'Testland', array $rules = []): Country
+{
+    $country = country($iso, $name);
+    $country->rule->update(approvedRules($rules));
+    $region = $country->regions()->create(['name' => 'North', 'slug' => 'north']);
+    $country->cities()->create(['region_id' => $region->id, 'name' => 'Sample City', 'slug' => 'sample-city']);
+    $category = $country->categories()->create(['name' => 'Sample category', 'slug' => 'sample', 'enabled' => true]);
+    $category->services()->create(['country_id' => $country->id, 'name' => 'Sample service']);
+
+    return $country->load('rule');
+}
+
+/** A complete draft belonging to a new account. */
+function listing(Country $country, ?User $owner = null): Profile
+{
+    $profile = Profile::factory()->make(['owner_id' => ($owner ?? User::factory()->create())->id]);
+    $profile->forceFill(['country_id' => $country->id])->save();
+    $profile->cities()->attach($country->cities()->sole()->id, ['country_id' => $country->id, 'is_primary' => true]);
+    $profile->services()->attach(Service::where('country_id', $country->id)->value('id'), ['country_id' => $country->id]);
+
+    return $profile->load('owner');
+}
+
+/** Stands in for the Phase 2 provider workflow. Exists only in tests. */
+function verify(User $user, array $types = ['age', 'identity'], int $ageOver = 18): void
+{
+    foreach ($types as $type) {
+        Verification::create([
+            'subject_type' => $user->getMorphClass(), 'subject_id' => $user->id, 'type' => $type, 'status' => 'approved',
+            'provider' => 'test', 'verified_age_over' => $type === 'age' ? $ageOver : null, 'verified_at' => now(),
+        ]);
+    }
+}
+
+function move(Profile $profile, ProfileStatus $to, ?User $actor, ?string $reason = null): Profile
+{
+    return app(TransitionProfile::class)($profile, $to, $actor, $reason);
+}
+
+function published(Country $country): Profile
+{
+    $profile = listing($country);
+    $owner = $profile->owner;
+    verify($owner);
+    move($profile, ProfileStatus::PendingReview, $owner);
+    move($profile, ProfileStatus::Approved, staff(Role::Moderator));
+
+    return move($profile, ProfileStatus::Published, $owner)->load('owner');
 }

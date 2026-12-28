@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Identity\Models\User;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Profiles\Models\Profile;
+use App\Domain\Profiles\ProfileStatus;
 use Illuminate\Contracts\View\View;
 
 class DashboardController
@@ -17,6 +19,9 @@ class DashboardController
                 'New in 7 days' => User::where('created_at', '>=', now()->subDays(7))->count(),
                 'Countries entered' => Country::count(),
                 'Countries open' => Country::query()->available()->count(),
+                'Listings awaiting review' => Profile::where('status', ProfileStatus::PendingReview)->count(),
+                'Listings published' => Profile::query()->visibleToPublic()->count(),
+                'Listings suspended' => Profile::where('status', ProfileStatus::Suspended)->count(),
             ],
         ]);
     }

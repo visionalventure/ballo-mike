@@ -1,10 +1,15 @@
-@props(['title' => null, 'narrow' => false])
+@props(['title' => null, 'narrow' => false, 'description' => null, 'canonical' => null, 'noindex' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+    @if ($description)<meta name="description" content="{{ $description }}">
+    <meta property="og:description" content="{{ $description }}">@endif
+    <meta property="og:title" content="{{ $title ?? config('app.name') }}">
+    @if ($canonical)<link rel="canonical" href="{{ $canonical }}">@endif
+    @if ($noindex || request()->is('account*', 'admin*'))<meta name="robots" content="noindex">@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col">
@@ -13,7 +18,11 @@
         <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 px-4 py-2">
             <a href="{{ route('home') }}" class="font-display py-2 text-2xl no-underline">{{ config('app.name') }}</a>
             <nav aria-label="Main" class="flex flex-wrap items-center gap-x-2">
+                <a class="nav-link" href="{{ route('browse') }}">Browse</a>
+                <a class="nav-link" href="{{ route('safety') }}">Safety</a>
                 @auth
+                    <a class="nav-link" href="{{ route('account.listings.index') }}">My listings</a>
+                    <a class="nav-link" href="{{ route('account.agency') }}">Agency</a>
                     <a class="nav-link" href="{{ route('account') }}">Account</a>
                     <a class="nav-link" href="{{ route('account.security') }}">Security</a>
                     @can('admin.access')
@@ -51,6 +60,15 @@
         {{ $slot }}
     </main>
 
-    <footer class="border-t border-line px-4 py-6 text-center text-sm text-muted">For adults aged 18 and over.</footer>
+    <footer class="border-t border-line px-4 py-6 text-center text-sm text-muted">
+        <nav aria-label="Footer" class="flex flex-wrap justify-center gap-x-2">
+            <a class="nav-link" href="{{ route('about') }}">About</a>
+            <a class="nav-link" href="{{ route('faq') }}">Questions</a>
+            <a class="nav-link" href="{{ route('safety') }}">Safety</a>
+            <a class="nav-link" href="{{ route('cookies') }}">Cookies</a>
+            @foreach ($footerPages as $page)<a class="nav-link" href="{{ route('page', $page->slug) }}">{{ $page->title }}</a>@endforeach
+        </nav>
+        <p class="mt-2">For adults aged 18 and over.</p>
+    </footer>
 </body>
 </html>

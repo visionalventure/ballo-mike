@@ -3,6 +3,7 @@
     <p class="text-sm"><a href="{{ route('admin.countries.index') }}">Countries</a></p>
     <h1>{{ $country->name }} <span class="badge {{ $rule->enabled ? 'badge-on' : '' }}">{{ $rule->enabled ? 'Enabled' : 'Disabled' }}</span></h1>
     <p class="mt-1 text-sm text-muted">{{ $country->iso_code }} · {{ $country->currency_code }}</p>
+    @can('places.manage')<p class="mt-2 text-sm"><a href="{{ route('admin.places.index', $country) }}">Regions and cities</a></p>@endcan
     @if ($rule->enabled && $rule->next_review_on->lt(today()))
         <p role="alert" class="mt-4 rounded-control border border-danger p-3 text-sm text-danger">The legal review is overdue, so this country is closed to the public.</p>
     @endif
@@ -53,12 +54,29 @@
         <h2 id="categories">Categories in {{ $country->name }}</h2>
         <ul class="mt-3 divide-y divide-line">
             @forelse ($country->categories as $category)
-                <li class="flex items-center justify-between gap-3 py-2">
+                <li class="py-2">
+                <div class="flex items-center justify-between gap-3">
                     <span>{{ $category->name }} <span class="badge {{ $category->enabled ? 'badge-on' : '' }}">{{ $category->enabled ? 'Enabled' : 'Disabled' }}</span></span>
                     <form method="POST" action="{{ route('admin.categories.toggle', [$country, $category]) }}">
                         @csrf @method('PATCH')
                         <button class="btn btn-quiet">{{ $category->enabled ? 'Disable' : 'Enable' }}<span class="sr-only"> {{ $category->name }}</span></button>
                     </form>
+                </div>
+                <ul class="mt-1 flex flex-wrap items-center gap-2 pl-3">
+                    @foreach ($category->services as $service)
+                        <li>
+                            <form method="POST" action="{{ route('admin.services.toggle', [$country, $category, $service]) }}">
+                                @csrf @method('PATCH')
+                                <button class="badge {{ $service->enabled ? 'badge-on' : '' }} min-h-11 cursor-pointer" title="Turn on or off">{{ $service->name }}: {{ $service->enabled ? 'on' : 'off' }}</button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+                <form method="POST" action="{{ route('admin.services.store', [$country, $category]) }}" class="mt-2 flex max-w-md gap-2 pl-3">
+                    @csrf
+                    <input class="input" name="service" aria-label="New service in {{ $category->name }}" placeholder="New service" required maxlength="100">
+                    <button class="btn btn-quiet">Add</button>
+                </form>
                 </li>
             @empty
                 <li class="py-2 text-muted">No categories yet.</li>

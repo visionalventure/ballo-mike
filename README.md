@@ -1,7 +1,7 @@
 # Ballo (working name)
 
 A moderated, country-by-country directory for adults. Laravel 13, PHP 8.4, PostgreSQL 17, Redis.
-**Status:** Phase 0 (foundation). No listings yet. Not deployed.
+**Status:** Phase 1 (listings and public pages). No verification provider yet. Not deployed.
 
 ## Run locally
     cp .env.example .env
@@ -21,3 +21,5 @@ dates and a policy version. It closes by itself when the next review date passes
 categories on the same page.
 
 Documentation is in `docs/`.
+
+Staff roles: `php artisan app:assign-role person@example.com moderator`.

@@ -1,0 +1,57 @@
+<x-layout :title="'Edit '.$profile->display_name">
+    @php
+        $status = $profile->status->value;
+        $mine = $profile->owner_id === auth()->id();
+        $moves = array_keys(array_filter([
+            'pending_review' => in_array($status, ['draft', 'rejected', 'expired']),
+            'draft' => $status === 'pending_review' || ($status === 'archived' && $mine),
+            'published' => $status === 'approved' && $mine,
+            'approved' => $status === 'published',
+            'archived' => $mine && in_array($status, ['draft', 'rejected', 'approved', 'published', 'expired']),
+        ]));
+        $labels = ['pending_review' => 'Send for review', 'draft' => $status === 'archived' ? 'Restore as draft' : 'Withdraw from review', 'published' => 'Publish', 'approved' => 'Pause', 'archived' => 'Archive'];
+    @endphp
+    <p class="text-sm"><a href="{{ $mine ? route('account.listings.index') : route('account.agency') }}">Back</a></p>
+    <h1 class="break-words">{{ $profile->display_name }} <span class="badge {{ $status === 'published' ? 'badge-on' : '' }}">{{ $profile->status->label() }}</span></h1>
+    <p class="text-sm text-muted">{{ $profile->country->name }} · <a href="{{ route('account.listings.preview', $profile) }}">Preview</a></p>
+
+    @if ($profile->status_reason)
+        <p role="alert" class="mt-4 rounded-control border border-danger p-3 text-sm text-danger">Moderator note: {{ $profile->status_reason }}</p>
+    @endif
+    @if ($missing && in_array($status, ['draft', 'pending_review', 'approved', 'published']))
+        <p class="mt-4 rounded-control border border-line bg-surface p-3 text-sm">Before this can be published these checks are still needed: <strong>{{ implode(', ', $missing) }}</strong>. Online verification is not available yet.</p>
+    @endif
+
+    <div class="mt-4 flex flex-wrap gap-3">
+        @foreach ($moves as $to)
+            <form method="POST" action="{{ route('account.listings.status', $profile) }}">
+                @csrf
+                <input type="hidden" name="to" value="{{ $to }}">
+                <input type="hidden" name="version" value="{{ $profile->version }}">
+                <button class="btn {{ in_array($to, ['pending_review', 'published']) ? '' : 'btn-quiet' }}">{{ $labels[$to] }}</button>
+            </form>
+        @endforeach
+    </div>
+
+    @if ($profile->agency)
+        <div class="card mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p>Part of <strong>{{ $profile->agency->name }}</strong>. Its managers can edit this listing's text, services and rates.</p>
+            @if ($mine)
+                <form method="POST" action="{{ route('account.listings.leave-agency', $profile) }}">@csrf @method('DELETE') <button class="btn btn-quiet">Leave agency</button></form>
+            @endif
+        </div>
+    @endif
+
+    <section class="card mt-6">
+        @if ($profile->status->isEditable())
+            <livewire:account.listing-editor :profile="$profile" />
+        @else
+            <p>This listing cannot be edited while it is {{ strtolower($profile->status->label()) }}.</p>
+        @endif
+    </section>
+
+    <section class="card mt-6" aria-labelledby="history">
+        <h2 id="history">History</h2>
+        <ul class="mt-2 text-sm">@foreach ($profile->history as $entry)<li class="py-1">{{ $entry->created_at->toDateTimeString() }} UTC: {{ str_replace('_', ' ', $entry->to_status) }}@if ($entry->reason) — {{ $entry->reason }}@endif</li>@endforeach</ul>
+    </section>
+</x-layout>

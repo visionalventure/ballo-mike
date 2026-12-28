@@ -1,15 +1,39 @@
 <?php
 
 use App\Domain\Identity\Permission;
-use App\Domain\Locations\Models\Country;
+use App\Http\Controllers\Account\AgencyController;
+use App\Http\Controllers\Account\ListingController;
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\PlaceController;
+use App\Http\Controllers\Admin\ReviewController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Public\DirectoryController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('home', ['countries' => Country::query()->available()->orderBy('name')->get()]))->name('home');
+Route::controller(DirectoryController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('browse', 'browse')->name('browse');
+    Route::get('in/{iso}', 'browse')->where('iso', '[a-z]{2}')->name('browse.country');
+    Route::get('in/{iso}/{city}', fn (DirectoryController $c, Request $r, string $iso, string $city) => $c->browse($r, $iso, $city))
+        ->where('iso', '[a-z]{2}')->name('browse.city');
+    Route::get('listings/{slug}', 'listing')->name('listing');
+    Route::post('listings/{slug}/contact', 'reveal')->middleware('throttle:contact')->name('listing.contact');
+    Route::get('agencies/{slug}', 'agency')->name('agency');
+    Route::get('pages/{slug}', 'page')->name('page');
+    Route::get('sitemap.xml', 'sitemap')->name('sitemap');
+    Route::get('robots.txt', 'robots');
+});
+
+Route::view('about', 'public.about')->name('about');
+Route::view('safety', 'public.safety')->name('safety');
+Route::view('faq', 'public.faq')->name('faq');
+Route::view('cookies', 'public.cookies')->name('cookies');
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisterController::class, 'create'])->name('register');
@@ -21,12 +45,51 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('account/security', [SecurityController::class, 'show'])->name('account.security');
     Route::delete('account/sessions/{key}', [SecurityController::class, 'destroySession'])
         ->middleware('password.confirm')->name('account.sessions.destroy');
+
+    Route::prefix('account/listings')->name('account.listings.')->controller(ListingController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:account-forms')->name('store');
+        Route::get('{profile}/edit', 'edit')->name('edit');
+        Route::get('{profile}/preview', 'preview')->name('preview');
+        Route::post('{profile}/status', 'transition')->name('status');
+        Route::delete('{profile}/agency', 'leaveAgency')->name('leave-agency');
+    });
+
+    Route::prefix('account/agency')->controller(AgencyController::class)->group(function () {
+        Route::get('/', 'show')->name('account.agency');
+        Route::post('/', 'store')->name('account.agency.store');
+        Route::put('{agency}', 'update')->name('account.agency.update');
+        Route::post('{agency}/invitations', 'invite')->middleware('throttle:invitations')->name('account.agency.invite');
+        Route::post('invitations/{invitation}', 'accept')->name('account.agency.accept');
+        Route::delete('{agency}/managers/{member}', 'removeManager')->name('account.agency.remove-manager');
+        Route::delete('{agency}/listings/{profile}', 'release')->name('account.agency.release');
+    });
 });
 
 Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('audit', [DashboardController::class, 'audit'])
         ->middleware('permission:'.Permission::ViewAudit->value)->name('audit');
+
+    Route::middleware('permission:'.Permission::ModerateListings->value)->controller(ReviewController::class)->group(function () {
+        Route::get('reviews', 'index')->name('reviews.index');
+        Route::get('reviews/{profile}', 'show')->name('reviews.show');
+        Route::post('reviews/{profile}', 'decide')->name('reviews.decide');
+        Route::post('agencies/{agency}/decision', 'decideAgency')->name('agencies.decide');
+    });
+
+    Route::middleware('permission:'.Permission::ManagePlaces->value)->scopeBindings()->controller(PlaceController::class)->group(function () {
+        Route::get('countries/{country}/places', 'index')->name('places.index');
+        Route::post('countries/{country}/regions', 'storeRegion')->name('places.region');
+        Route::post('countries/{country}/regions/{region}/counties', 'storeCounty')->name('places.county');
+        Route::post('countries/{country}/regions/{region}/cities', 'storeCities')->name('places.cities');
+    });
+
+    Route::middleware('permission:'.Permission::ManagePages->value)->controller(PageController::class)->group(function () {
+        Route::get('pages', 'index')->name('pages.index');
+        Route::get('pages/{slug}', 'edit')->name('pages.edit');
+        Route::put('pages/{slug}', 'update')->middleware('password.confirm')->name('pages.update');
+    });
 
     Route::middleware('permission:'.Permission::ManageCountries->value)->group(function () {
         Route::get('countries', [CountryController::class, 'index'])->name('countries.index');
@@ -38,5 +101,7 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
     Route::middleware('permission:'.Permission::ManageCategories->value)->scopeBindings()->group(function () {
         Route::post('countries/{country}/categories', [CategoryController::class, 'store'])->name('categories.store');
         Route::patch('countries/{country}/categories/{category}', [CategoryController::class, 'toggle'])->name('categories.toggle');
+        Route::post('countries/{country}/categories/{category}/services', [ServiceController::class, 'store'])->name('services.store');
+        Route::patch('countries/{country}/categories/{category}/services/{service}', [ServiceController::class, 'toggle'])->name('services.toggle');
     });
 });

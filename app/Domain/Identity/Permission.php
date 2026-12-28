@@ -9,5 +9,8 @@ enum Permission: string
     case ManageCountries = 'countries.manage';
     case ManageCategories = 'categories.manage';
     case ViewAudit = 'audit.view';
+    case ModerateListings = 'listings.moderate';
+    case ManagePlaces = 'places.manage';
+    case ManagePages = 'pages.manage';
     case ViewHorizon = 'horizon.view';
 }

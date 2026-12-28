@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Domain\Content\Models\SitePage;
 use App\Domain\Identity\Actions\RegisterUser;
 use App\Http\Requests\RegisterRequest;
 use Illuminate\Contracts\View\View;
@@ -11,7 +12,7 @@ class RegisterController
 {
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', ['documents' => SitePage::whereIn('slug', ['terms', 'privacy'])->where('published', true)->get()]);
     }
 
     public function store(RegisterRequest $request, RegisterUser $register): RedirectResponse

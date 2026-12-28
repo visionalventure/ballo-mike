@@ -6,6 +6,7 @@ use App\Domain\Locations\Models\Country;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $country_id
@@ -24,6 +25,12 @@ class ServiceCategory extends Model
     protected function casts(): array
     {
         return ['enabled' => 'boolean'];
+    }
+
+    /** @return HasMany<Service, $this> */
+    public function services(): HasMany
+    {
+        return $this->hasMany(Service::class);
     }
 
     /** @return BelongsTo<Country, $this> */
