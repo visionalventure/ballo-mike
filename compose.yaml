@@ -17,6 +17,12 @@ services:
   scheduler:
     <<: *app
     command: php artisan schedule:work
+  media:
+    <<: *app
+    user: www-data
+    command: php -d memory_limit=384M artisan queue:work redis --queue=media --timeout=60 --memory=384
+  clamav:
+    image: clamav/clamav:1.4
   web:
     image: nginx:1.28-alpine
     ports: ['127.0.0.1:8000:80']

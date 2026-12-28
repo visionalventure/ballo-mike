@@ -3,6 +3,7 @@
 use App\Domain\Identity\Permission;
 use App\Http\Controllers\Account\AgencyController;
 use App\Http\Controllers\Account\ListingController;
+use App\Http\Controllers\Account\PhotoController as OwnPhotoController;
 use App\Http\Controllers\Account\SavedController;
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Account\VerificationController;
@@ -10,11 +11,13 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\PhotoController as AdminPhotoController;
 use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\VerificationController as IdentityReviewController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\Public\DirectoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +35,9 @@ Route::controller(DirectoryController::class)->group(function () {
     Route::get('sitemap.xml', 'sitemap')->name('sitemap');
     Route::get('robots.txt', 'robots');
 });
+
+Route::get('photos/{media}/{variant}', PhotoController::class)
+    ->whereUuid('media')->whereIn('variant', ['large', 'card', 'thumb'])->name('photo');
 
 Route::view('about', 'public.about')->name('about');
 Route::view('safety', 'public.safety')->name('safety');
@@ -72,6 +78,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('{profile}/agency', 'leaveAgency')->name('leave-agency');
     });
 
+    // Scoped: a photo can only be touched through the listing it belongs to.
+    Route::prefix('account/listings/{profile}/photos')->name('account.photos.')->scopeBindings()->controller(OwnPhotoController::class)->group(function () {
+        Route::post('/', 'store')->middleware('throttle:photos')->name('store');
+        Route::post('{media}/allow', 'allow')->name('allow');
+        Route::post('{media}/main', 'main')->name('main');
+        Route::delete('{media}', 'destroy')->name('destroy');
+    });
+
     Route::prefix('account/agency')->controller(AgencyController::class)->group(function () {
         Route::get('/', 'show')->name('account.agency');
         Route::post('/', 'store')->name('account.agency.store');
@@ -93,6 +107,11 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::get('reviews/{profile}', 'show')->name('reviews.show');
         Route::post('reviews/{profile}', 'decide')->name('reviews.decide');
         Route::post('agencies/{agency}/decision', 'decideAgency')->name('agencies.decide');
+    });
+
+    Route::middleware('permission:'.Permission::ModerateListings->value)->controller(AdminPhotoController::class)->group(function () {
+        Route::get('photos', 'index')->name('photos.index');
+        Route::post('photos/{media}', 'decide')->name('photos.decide');
     });
 
     Route::middleware('permission:'.Permission::ReviewVerifications->value)->controller(IdentityReviewController::class)->group(function () {

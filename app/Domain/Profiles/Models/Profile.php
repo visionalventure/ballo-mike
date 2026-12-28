@@ -6,6 +6,7 @@ use App\Domain\Agencies\Models\Agency;
 use App\Domain\Identity\Models\User;
 use App\Domain\Locations\Models\City;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Media\Models\Media;
 use App\Domain\Profiles\ProfileStatus;
 use App\Domain\Services\Models\Service;
 use App\Domain\Verification\Models\Verification;
@@ -75,6 +76,18 @@ class Profile extends Model
     public function agency(): BelongsTo
     {
         return $this->belongsTo(Agency::class);
+    }
+
+    /** @return HasMany<Media, $this> every upload, used to scope routes to this listing */
+    public function media(): HasMany
+    {
+        return $this->hasMany(Media::class);
+    }
+
+    /** @return HasMany<Media, $this> photos the public may see, main one first */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(Media::class)->where('status', 'approved')->whereNotNull('owner_approved_at')->orderBy('position')->orderBy('id');
     }
 
     /** @return BelongsTo<GenderOption, $this> */

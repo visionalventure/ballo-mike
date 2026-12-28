@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-xl">
         <h1>Identity check</h1>
         @if (! $approved && auth()->user()->account_type !== 'browse')
-            <x-steps :current="2" :steps="['Your details', 'Identity check', auth()->user()->account_type === 'agency' ? 'Register your agency' : 'Review and publish']" />
+            <x-steps :current="2" :steps="['Your details', 'Identity check', auth()->user()->account_type === 'agency' ? 'Register your agency' : 'Photos and review']" />
         @endif
         @unless (auth()->user()->hasVerifiedEmail())<p class="mt-3 text-sm">Also open the link we emailed you; you need it before you can continue after this step.</p>@endunless
         @if ($approved)

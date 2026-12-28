@@ -23,7 +23,7 @@ design. The need is that staff cannot check what they cannot see. They are kept 
 ## Open, for the owner and legal counsel
 - Whether any country requires keeping ID copies or dates of birth. If so this design must change.
 - Data protection duties (lawful basis, privacy notice, registration with a regulator) per country.
-- Malware scanning is not in place; redrawing the image is the current defence.
+- ID images are now scanned by ClamAV before redrawing (see 0003).
 - Changing `APP_KEY` makes pending images unreadable. Backups must not retain the private volume longer
   than the retention above.
 

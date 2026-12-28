@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Identity\Models\User;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Media\Models\Media;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\ProfileStatus;
 use App\Domain\Verification\Models\VerificationRequest;
@@ -21,6 +22,7 @@ class DashboardController
                 'Countries entered' => Country::count(),
                 'Countries open' => Country::query()->available()->count(),
                 'Identity checks waiting' => VerificationRequest::where('status', 'pending')->count(),
+                'Photos awaiting review' => Media::where('status', 'pending')->count(),
                 'Listings awaiting review' => Profile::where('status', ProfileStatus::PendingReview)->count(),
                 'Listings published' => Profile::query()->visibleToPublic()->count(),
                 'Listings suspended' => Profile::where('status', ProfileStatus::Suspended)->count(),

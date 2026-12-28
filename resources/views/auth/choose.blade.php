@@ -48,13 +48,17 @@
         </div>
 
         @if ($recent)
-            <aside aria-labelledby="showcase" class="flex min-h-80 flex-col justify-between rounded-card border border-line bg-gradient-to-b from-raised to-canvas p-6">
-                <div>
+            <aside aria-labelledby="showcase" class="relative flex min-h-96 flex-col justify-between overflow-hidden rounded-card border border-line bg-gradient-to-b from-raised to-canvas p-6">
+                @if ($photo = $recent->photos->first())
+                    <img src="{{ $photo->url('large') }}" alt="" class="absolute inset-0 size-full object-cover">
+                    <span aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-canvas/85 via-canvas/40 to-canvas/95"></span>
+                @endif
+                <div class="relative">
                     <p class="eyebrow">Moderated directory</p>
                     <h2 id="showcase" class="mt-2 text-3xl">Reviewed profiles</h2>
                     @if ($city = $recent->cities->first())<p class="mt-2 text-muted">Discover profiles in <a href="{{ route('browse.city', [strtolower($recent->country->iso_code), $city->slug]) }}">{{ $city->name }}</a></p>@endif
                 </div>
-                <div class="mt-10">
+                <div class="relative mt-10">
                     <p class="eyebrow">Recently published</p>
                     <p class="font-display mt-1 text-4xl break-words"><a class="no-underline" href="{{ route('listing', $recent->slug) }}">{{ $recent->display_name }}</a></p>
                     <p class="mt-2 text-sm">{{ $recent->cities->first()?->name }}, {{ $recent->country->name }}</p>

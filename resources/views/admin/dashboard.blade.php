@@ -2,6 +2,7 @@
     <h1>Admin</h1>
     <nav aria-label="Admin" class="mt-3 flex gap-4 text-sm">
         @can('verifications.review')<a href="{{ route('admin.verifications.index') }}">Identity checks</a>@endcan
+        @can('listings.moderate')<a href="{{ route('admin.photos.index') }}">Photo review</a>@endcan
         @can('listings.moderate')<a href="{{ route('admin.reviews.index') }}">Review queue</a>@endcan
         @can('pages.manage')<a href="{{ route('admin.pages.index') }}">Pages</a>@endcan
         @can('countries.manage')<a href="{{ route('admin.countries.index') }}">Countries</a>@endcan

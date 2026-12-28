@@ -20,7 +20,7 @@ class RegisterController
     {
         // Only real, public listings. Nothing is shown when there are none.
         return view('auth.choose', [
-            'recent' => Profile::query()->visibleToPublic()->with(['cities', 'country'])->latest('published_at')->first(),
+            'recent' => Profile::query()->visibleToPublic()->with(['cities', 'country', 'photos'])->latest('published_at')->first(),
         ]);
     }
 

@@ -6,6 +6,8 @@ use App\Domain\Agencies\Models\Agency;
 use App\Domain\Agencies\Policies\AgencyPolicy;
 use App\Domain\Content\Models\SitePage;
 use App\Domain\Identity\Listeners\RecordAuthenticationEvents;
+use App\Domain\Media\Scanning\ClamAvScanner;
+use App\Domain\Media\Scanning\Scanner;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\Policies\ProfilePolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -22,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->app->bind(Scanner::class, ClamAvScanner::class);
         Gate::policy(Profile::class, ProfilePolicy::class);
         Gate::policy(Agency::class, AgencyPolicy::class);
         Vite::useCspNonce();
@@ -29,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('contact-min:'.$request->ip()),
             Limit::perDay(60)->by('contact-day:'.$request->ip()),
         ]);
+        RateLimiter::for('photos', fn (Request $request) => Limit::perHour(30)->by('photos:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(20)->by('invite:'.$request->user()?->getAuthIdentifier()));
         View::composer('components.layout', fn ($view) => $view->with('footerPages', SitePage::where('published', true)->orderBy('title')->get(['slug', 'title'])));
         Model::shouldBeStrict(! $this->app->isProduction());

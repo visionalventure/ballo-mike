@@ -5,18 +5,23 @@
   visible while changes wait would need stored revisions.
 
 ## Deferred from Phase 1
-- Photos (Phase 2); search and sorting (3); reviews, report button (4); featured
+- search and sorting (3); reviews, report button (4); featured
   listings (5). There is no way to report a listing yet, so do not open to the public before Phase 4.
 - No screen to delete or rename places, services or categories, or to delete a listing or agency.
 - Agency owners cannot withdraw a pending invitation; it expires after seven days.
 - No user_profiles table: nothing needs one yet.
 - Moderators are not emailed about new submissions, and owners not about decisions.
 
+## Before real users
+- Escalation and evidence procedure for suspected abuse material (decisions/0003).
+- Public report and takedown route (Phase 4).
+
+## Media follow-ups
+- Object storage adapter; video; reordering beyond choosing the main photo.
+
 ## Sign-up follow-ups
-- Profile photo step (with listing photos, Phase 2).
 - Plans are not offered; payments stay disabled.
 - Sign-up reveals whether an address is registered (see decisions/0002).
-- Put a profile photo in the sign-up side panel once photos exist.
 
 ## Identity check follow-ups
 - No screen to change country or WhatsApp number, or to lift an under-age suspension.

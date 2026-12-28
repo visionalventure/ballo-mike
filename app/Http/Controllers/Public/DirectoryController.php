@@ -15,7 +15,7 @@ use Illuminate\Http\Response;
 
 class DirectoryController
 {
-    private const CARD = ['cities', 'country', 'agency'];
+    private const CARD = ['cities', 'country', 'agency', 'photos'];
 
     public function home(): View
     {
@@ -114,6 +114,6 @@ class DirectoryController
     private function visibleListing(string $slug): Profile
     {
         return Profile::query()->visibleToPublic()->where('slug', $slug)
-            ->with(['country.rule', 'cities', 'services', 'rates', 'contacts', 'agency', 'gender', 'owner'])->firstOrFail();
+            ->with(['country.rule', 'cities', 'services', 'rates', 'contacts', 'agency', 'gender', 'owner', 'photos'])->firstOrFail();
     }
 }

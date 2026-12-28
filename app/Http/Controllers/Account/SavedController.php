@@ -14,7 +14,7 @@ class SavedController
     {
         // Only what is public right now: saving never keeps a hidden listing readable.
         return view('account.saved', [
-            'listings' => Profile::query()->visibleToPublic()->with(['cities', 'country', 'agency'])
+            'listings' => Profile::query()->visibleToPublic()->with(['cities', 'country', 'agency', 'photos'])
                 ->whereIn('profiles.id', DB::table('saved_profiles')->where('user_id', $request->user()->id)->select('profile_id'))
                 ->orderBy('display_name')->paginate(24),
         ]);

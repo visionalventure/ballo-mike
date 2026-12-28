@@ -1,5 +1,11 @@
 # Implementation status
 
+## Phase 2: listing photos built, Gate 2 awaiting approval (2026-12-28)
+Upload, scan, processing, duplicate flag and moderator review; see decisions/0003. Verified: 144 Pest
+tests, Pint, PHPStan, a browser run with a real ClamAV and media worker, and the real scanner detecting
+the EICAR test file. Not verified: the production containers for scanner and worker, and load. Not done:
+object storage and external verification providers.
+
 ## Sign-up flow: built (2026-12-28)
 Account choice (own profile with quick or full set-up, agency, browsing), per-country gender options,
 date of birth and age, saved profiles, agency-prepared drafts. Verified: 129 Pest tests, Pint, PHPStan

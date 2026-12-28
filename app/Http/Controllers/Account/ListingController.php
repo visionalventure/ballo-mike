@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Domain\Agencies\Actions\ManageAgency;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Media\Models\Media;
 use App\Domain\Profiles\Actions\CreateProfile;
 use App\Domain\Profiles\Actions\TransitionProfile;
 use App\Domain\Profiles\Models\Profile;
@@ -43,6 +44,7 @@ class ListingController
         return view('account.listings.edit', [
             'profile' => $profile->load(['country', 'agency', 'history']),
             'missing' => $profile->missingVerifications(),
+            'photos' => Media::where('profile_id', $profile->id)->whereNotIn('status', ['removed', 'held'])->orderBy('position')->orderBy('id')->get(),
         ]);
     }
 
@@ -51,7 +53,7 @@ class ListingController
         Gate::authorize('view', $profile);
 
         return view('public.listing', [
-            'profile' => $profile->load(['country.rule', 'cities', 'services', 'rates', 'contacts', 'agency', 'gender', 'owner']),
+            'profile' => $profile->load(['country.rule', 'cities', 'services', 'rates', 'contacts', 'agency', 'gender', 'owner', 'photos']),
             'preview' => true,
             'revealed' => null,
         ]);

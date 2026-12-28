@@ -6,6 +6,7 @@
 
     <section class="card mt-6">
         <h2>Submitted content</h2>
+        <p class="mt-1 text-sm"><a href="{{ route('admin.photos.index') }}">Photos are reviewed separately</a></p>
         <p class="mt-2 whitespace-pre-line break-words">{{ $profile->description }}</p>
         <p class="mt-3 text-sm">Gender: {{ $profile->gender?->name ?? 'none' }} · Age: {{ $profile->owner->age() ?? 'not yet known' }}</p>
         <p class="text-sm">City: {{ $profile->cities->first()?->name ?? 'none' }}</p>

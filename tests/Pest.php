@@ -3,6 +3,7 @@
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Role;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Media\Scanning\Scanner;
 use App\Domain\Profiles\Actions\TransitionProfile;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\ProfileStatus;
@@ -16,6 +17,14 @@ pest()->extend(TestCase::class)->use(RefreshDatabase::class)
     ->beforeEach(function () {
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->withoutVite();
+        // Stands in for ClamAV: "EICAR" in the bytes counts as malware.
+        app()->bind(Scanner::class, fn () => new class implements Scanner
+        {
+            public function isClean(string $bytes): bool
+            {
+                return ! str_contains($bytes, 'EICAR');
+            }
+        });
     })
     ->in('Feature', 'Security');
 

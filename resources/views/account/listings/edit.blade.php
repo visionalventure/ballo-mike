@@ -50,6 +50,8 @@
         @endif
     </section>
 
+    <x-photos :profile="$profile" :photos="$photos" />
+
     <section class="card mt-6" aria-labelledby="history">
         <h2 id="history">History</h2>
         <ul class="mt-2 text-sm">@foreach ($profile->history as $entry)<li class="py-1">{{ $entry->created_at->toDateTimeString() }} UTC: {{ str_replace('_', ' ', $entry->to_status) }}@if ($entry->reason) — {{ $entry->reason }}@endif</li>@endforeach</ul>

@@ -28,6 +28,16 @@
         </form>
     @endif
 
+    @if ($profile->photos->isNotEmpty())
+        <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Photos">
+            @foreach ($profile->photos as $photo)
+                <li class="{{ $loop->first ? 'col-span-2 row-span-2' : '' }}">
+                    <a href="{{ $photo->url('large') }}"><img src="{{ $photo->url($loop->first ? 'large' : 'card') }}" alt="Photo {{ $loop->iteration }} of {{ $profile->display_name }}" class="aspect-[4/5] w-full rounded-card object-cover object-top"></a>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <section class="card lg:col-span-2" aria-labelledby="about">
             <h2 id="about">About</h2>
