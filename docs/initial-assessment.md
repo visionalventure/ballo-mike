@@ -6,14 +6,15 @@ Date: 2026-12-28. Status: awaiting Gate -1 approval. No application code exists.
 A directory where adults (individually or through an agency) publish moderated listings for lawful
 companionship services, found by location and category. Trust comes from age/identity verification,
 human moderation, reporting, and honest badge meanings. Revenue would come from labelled placements and
-subscriptions. The platform does not broker, book or take a cut of services. This replaces a
-WordPress/EscortWP site.
+subscriptions. The platform does not broker, book or take a cut of services. It is a new build
+that starts with no data.
 
 ## 2. Repository and environment findings
 | Item | Finding |
 |---|---|
 | Repository | Empty: no commits, files, branches or CI. **Visibility: public** |
-| Legacy WordPress site, data, branding | Not provided. Nothing to inspect or migrate yet |
+| Existing site and data | Owner confirmed (2026-12-28): not a WordPress site, start empty. No migration |
+| Branding | Not provided |
 | PHP | 8.3.6 with pdo_pgsql, redis, sodium, gd, intl, pcntl, exif; Argon2id available |
 | Node / npm | 22.24.0 / 10.9.9 |
 | PostgreSQL / Redis clients | 16.16 / 7.0.15 |
@@ -114,12 +115,11 @@ A minimal jurisdiction gate (default disabled) is built in Phase 1, not Phase 6.
 - [ ] Repository visibility decided
 - [ ] Target countries named, or explicit decision to build with every country disabled
 - [ ] Permitted service categories confirmed
-- [ ] WordPress data: migrate or start empty
+- [x] Existing data: start empty, no migration
 - [ ] Brand name and assets supplied, or approval to propose them
 - [ ] Approval to start Phase 0
 
 ## Migration considerations
-Treat any legacy export as untrusted: import data only (no PHP, plugins or themes), into staging
-tables, with validation. Do not import passwords; force reset. Do not import photos or listings as
-published; each account must pass age verification and each image the pipeline. Confirm a lawful
-basis for moving personal data. The original site stays untouched.
+None. The platform starts empty (owner decision, 2026-12-28), so there is no import tooling in scope.
+Seed data is fictional. Any later import needs its own review: lawful basis, forced password reset,
+and no listing or image published without passing verification and the media pipeline.
