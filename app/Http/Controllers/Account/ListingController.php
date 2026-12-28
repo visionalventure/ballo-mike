@@ -51,7 +51,7 @@ class ListingController
         Gate::authorize('view', $profile);
 
         return view('public.listing', [
-            'profile' => $profile->load(['country.rule', 'cities', 'services', 'rates', 'contacts', 'agency']),
+            'profile' => $profile->load(['country.rule', 'cities', 'services', 'rates', 'contacts', 'agency', 'gender', 'owner']),
             'preview' => true,
             'revealed' => null,
         ]);

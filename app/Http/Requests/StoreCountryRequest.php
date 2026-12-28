@@ -28,6 +28,7 @@ class StoreCountryRequest extends FormRequest
             'iso_code' => ['required', 'regex:/^[A-Z]{2}$/', 'unique:countries,iso_code'],
             'name' => ['required', 'string', 'max:100'],
             'currency_code' => ['required', 'regex:/^[A-Z]{3}$/'],
+            'dial_code' => ['nullable', 'regex:/^[1-9][0-9]{0,3}$/'],
         ];
     }
 }

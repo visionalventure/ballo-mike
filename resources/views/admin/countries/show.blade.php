@@ -88,4 +88,20 @@
             <button class="btn">Add category</button>
         </form>
     </section>
+
+    <section class="card mt-6" aria-labelledby="genders">
+        <h2 id="genders">Gender options</h2>
+        <p class="mt-1 text-sm text-muted">Turn an option on only if listing under it is safe for people in {{ $country->name }}. In some countries it can lead to arrest or violence.</p>
+        <ul class="mt-3 flex flex-wrap gap-2">
+            @foreach ($country->genders as $gender)
+                <li><form method="POST" action="{{ route('admin.genders.toggle', [$country, $gender]) }}">@csrf @method('PATCH')
+                    <button class="badge {{ $gender->enabled ? 'badge-on' : '' }} min-h-11 cursor-pointer">{{ $gender->name }}: {{ $gender->enabled ? 'on' : 'off' }}</button></form></li>
+            @endforeach
+        </ul>
+        <form method="POST" action="{{ route('admin.genders.store', $country) }}" class="mt-3 flex max-w-md gap-2">@csrf
+            <input class="input" name="gender" aria-label="New gender option" placeholder="New option" required maxlength="40"><button class="btn btn-quiet">Add</button></form>
+        <form method="POST" action="{{ route('admin.countries.dial-code', $country) }}" class="mt-6 flex max-w-xs items-end gap-2">@csrf @method('PUT')
+            <div class="flex-1"><label class="label" for="dial_code">Telephone code (digits)</label><input class="input" id="dial_code" name="dial_code" value="{{ $country->dial_code }}" inputmode="numeric" maxlength="4"></div>
+            <button class="btn btn-quiet">Save code</button></form>
+    </section>
 </x-layout>

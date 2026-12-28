@@ -3,6 +3,7 @@
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Role;
+use App\Domain\Profiles\Models\Profile;
 use App\Domain\Verification\Models\Verification;
 use App\Domain\Verification\Models\VerificationRequest;
 use App\Domain\Verification\Notifications\IdentityCheckDecided;
@@ -40,9 +41,11 @@ function decide(VerificationRequest $check, array $data)
     return test()->actingAs(test()->reviewer)->post("/admin/verifications/{$check->id}", $data);
 }
 
-it('will not let an unapproved account create a listing or an agency', function () {
-    $this->actingAs($this->person)->post('/account/listings', ['country_id' => $this->country->id, 'display_name' => 'A'])
-        ->assertSessionHasErrors('display_name');
+it('lets an unapproved account draft but not send for review or register an agency', function () {
+    $this->actingAs($this->person)->post('/account/listings', ['country_id' => $this->country->id, 'display_name' => 'A'])->assertSessionHasNoErrors();
+    $profile = Profile::sole();
+
+    $this->post("/account/listings/{$profile->id}/status", ['to' => 'pending_review', 'version' => 1])->assertSessionHasErrors('status');
     $this->post('/account/agency', ['country_id' => $this->country->id, 'name' => 'B'])->assertSessionHasErrors('name');
 });
 

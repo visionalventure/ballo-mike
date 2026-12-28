@@ -12,6 +12,12 @@
 - No user_profiles table: nothing needs one yet.
 - Moderators are not emailed about new submissions, and owners not about decisions.
 
+## Sign-up follow-ups
+- Profile photo step (with listing photos, Phase 2).
+- Plans are not offered; payments stay disabled.
+- Sign-up reveals whether an address is registered (see decisions/0002).
+- Visual style: decide whether to move to the dark design in the reference screenshots.
+
 ## Identity check follow-ups
 - No screen to change country or WhatsApp number, or to lift an under-age suspension.
 - Approvals expire after two years with no reminder.

@@ -16,6 +16,13 @@
         <input class="input" id="display_name" wire:model.live.blur="display_name" maxlength="60" required>
     </div>
     <div>
+        <label class="label" for="gender_option_id">Gender</label>
+        <select class="input" id="gender_option_id" wire:model.live="gender_option_id">
+            <option value="">Choose</option>
+            @foreach ($genders as $gender)<option value="{{ $gender->id }}">{{ $gender->name }}</option>@endforeach
+        </select>
+    </div>
+    <div>
         <label class="label" for="description">Description</label>
         <textarea class="input py-2" id="description" rows="6" maxlength="4000" wire:model.live.blur="description"></textarea>
         <p class="mt-1 text-xs text-muted">Do not include your home address or other private details.</p>

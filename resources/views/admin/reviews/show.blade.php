@@ -7,7 +7,8 @@
     <section class="card mt-6">
         <h2>Submitted content</h2>
         <p class="mt-2 whitespace-pre-line break-words">{{ $profile->description }}</p>
-        <p class="mt-3 text-sm">City: {{ $profile->cities->first()?->name ?? 'none' }}</p>
+        <p class="mt-3 text-sm">Gender: {{ $profile->gender?->name ?? 'none' }} · Age: {{ $profile->owner->age() ?? 'not yet known' }}</p>
+        <p class="text-sm">City: {{ $profile->cities->first()?->name ?? 'none' }}</p>
         <p class="text-sm">Services: {{ $profile->services->pluck('name')->join(', ') ?: 'none' }}</p>
         <p class="text-sm">Rates: {{ $profile->rates->map(fn ($r) => $r->label.' '.$r->formatted())->join(', ') ?: 'none' }}</p>
     </section>

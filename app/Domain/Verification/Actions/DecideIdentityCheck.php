@@ -38,7 +38,9 @@ class DecideIdentityCheck
                 $expires = $documentExpiresOn->endOfDay();
             }
 
-            // The date of birth is not kept: only an age, capped, that the listing rules can compare.
+            // The ID is the authority on age. The check itself records only a capped age for the listing rules.
+            $user->forceFill(['date_of_birth' => $bornOn->toDateString()])->save();
+
             foreach (['age' => min($age, 25), 'identity' => null] as $type => $ageOver) {
                 Verification::create([
                     'subject_type' => $user->getMorphClass(), 'subject_id' => $user->id, 'type' => $type, 'status' => 'approved',

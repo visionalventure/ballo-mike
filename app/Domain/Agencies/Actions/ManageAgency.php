@@ -8,8 +8,11 @@ use App\Domain\Agencies\Notifications\AgencyInvite;
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Role;
+use App\Domain\Locations\Models\City;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Profiles\Actions\CreateProfile;
 use App\Domain\Profiles\Actions\TransitionProfile;
+use App\Domain\Profiles\Actions\UpdateProfile;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\ProfileStatus;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +22,12 @@ use Illuminate\Validation\ValidationException;
 
 class ManageAgency
 {
-    public function __construct(private RecordAudit $audit, private TransitionProfile $transition) {}
+    public function __construct(
+        private RecordAudit $audit,
+        private TransitionProfile $transition,
+        private CreateProfile $createProfile,
+        private UpdateProfile $updateProfile,
+    ) {}
 
     public function create(User $owner, Country $country, string $name, ?string $description): Agency
     {
@@ -63,11 +71,21 @@ class ManageAgency
         ($this->audit)('agency.updated', $agency);
     }
 
-    public function invite(Agency $agency, string $email, string $kind): void
+    /** @param  array{display_name?: string|null, city_id?: string|null, description?: string|null}  $prepared */
+    public function invite(Agency $agency, string $email, string $kind, array $prepared = []): void
     {
+        $prepared = $kind === 'listing' ? $prepared : [];
+
+        if (($prepared['city_id'] ?? null) && ! City::where('country_id', $agency->country_id)->whereKey($prepared['city_id'])->exists()) {
+            throw ValidationException::withMessages(['city_id' => 'Choose a city in the agency\'s country.']);
+        }
+
         AgencyInvitation::updateOrCreate(
             ['agency_id' => $agency->id, 'email' => Str::lower($email), 'kind' => $kind],
-            ['expires_at' => now()->addDays(14)],
+            [
+                'expires_at' => now()->addDays(14), 'display_name' => $prepared['display_name'] ?? null,
+                'city_id' => $prepared['city_id'] ?? null, 'description' => $prepared['description'] ?? null,
+            ],
         );
 
         // Sent whether or not an account exists, so the agency learns nothing about who is registered.
@@ -93,6 +111,11 @@ class ManageAgency
                 }
                 $user->assignRole(Role::AgencyManager->value);
             } else {
+                // The agency's preparation becomes the person's own draft. Only they can publish it.
+                if (! $profile && $invitation->display_name) {
+                    $profile = $this->takeOver($invitation, $agency, $user);
+                }
+
                 if (! $profile || $profile->owner_id !== $user->id || $profile->country_id !== $agency->country_id || $profile->agency_id) {
                     throw ValidationException::withMessages(['profile_id' => 'Choose one of your unaffiliated listings in the agency\'s country.']);
                 }
@@ -103,6 +126,16 @@ class ManageAgency
             ($this->audit)('agency.invitation_accepted', $agency, ['kind' => $invitation->kind]);
             $invitation->delete();
         });
+    }
+
+    private function takeOver(AgencyInvitation $invitation, Agency $agency, User $user): Profile
+    {
+        $profile = ($this->createProfile)($user, $agency->country()->firstOrFail(), (string) $invitation->display_name);
+
+        return ($this->updateProfile)($profile, $user, [
+            'display_name' => $invitation->display_name, 'description' => $invitation->description,
+            'city_id' => $invitation->city_id, 'service_ids' => [], 'rates' => [],
+        ], $profile->version);
     }
 
     /** The listed person can always leave; the agency can always let go. */

@@ -35,7 +35,7 @@
         <form method="POST" action="{{ route('user-password.update') }}" class="mt-4 max-w-sm space-y-3">
             @csrf @method('PUT')
             <x-field name="current_password" label="Current password" type="password" autocomplete="current-password" bag="updatePassword" required />
-            <x-field name="password" label="New password" type="password" autocomplete="new-password" bag="updatePassword" required minlength="12" />
+            <x-field name="password" label="New password" type="password" autocomplete="new-password" bag="updatePassword" required minlength="8" />
             <x-field name="password_confirmation" label="Repeat new password" type="password" autocomplete="new-password" bag="updatePassword" required />
             <button class="btn">Update password</button>
         </form>

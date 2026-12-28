@@ -114,6 +114,6 @@ class DirectoryController
     private function visibleListing(string $slug): Profile
     {
         return Profile::query()->visibleToPublic()->where('slug', $slug)
-            ->with(['country.rule', 'cities', 'services', 'rates', 'contacts', 'agency'])->firstOrFail();
+            ->with(['country.rule', 'cities', 'services', 'rates', 'contacts', 'agency', 'gender', 'owner'])->firstOrFail();
     }
 }

@@ -4,11 +4,13 @@
     @foreach ($invitations as $invitation)
         <section class="card mt-6">
             <h2>Invitation from {{ $invitation->agency->name }}</h2>
+            @if ($invitation->description)<p class="mt-2 whitespace-pre-line text-sm">{{ $invitation->description }}</p>@endif
             <form method="POST" action="{{ route('account.agency.accept', $invitation) }}" class="mt-3 flex flex-wrap items-end gap-3">
                 @csrf
                 @if ($invitation->kind === 'listing')
                     <div><label class="label" for="p-{{ $invitation->id }}">Affiliate one of your listings</label>
                         <select class="input" id="p-{{ $invitation->id }}" name="profile_id">
+                            @if ($invitation->display_name)<option value="">The profile they prepared: {{ $invitation->display_name }}</option>@endif
                             @foreach ($myListings->where('country_id', $invitation->agency->country_id) as $listing)<option value="{{ $listing->id }}">{{ $listing->display_name }}</option>@endforeach
                         </select></div>
                 @else
@@ -52,6 +54,15 @@
                     <div class="min-w-52 flex-1"><label class="label" for="email-{{ $agency->id }}">Invite by email</label><input class="input" type="email" name="email" id="email-{{ $agency->id }}" required></div>
                     <div><label class="label" for="kind-{{ $agency->id }}">To</label>
                         <select class="input" name="kind" id="kind-{{ $agency->id }}"><option value="listing">affiliate their own listing</option><option value="manager">help manage the agency</option></select></div>
+                    <details class="w-full">
+                        <summary class="min-h-11 cursor-pointer text-sm">Prepare their profile for them (optional)</summary>
+                        <div class="mt-2 max-w-md space-y-3">
+                            <div><label class="label" for="dn-{{ $agency->id }}">Display name</label><input class="input" id="dn-{{ $agency->id }}" name="display_name" maxlength="60"></div>
+                            <div><label class="label" for="ct-{{ $agency->id }}">City</label><select class="input" id="ct-{{ $agency->id }}" name="city_id"><option value="">Not set</option>@foreach ($agency->country->cities->sortBy('name') as $city)<option value="{{ $city->id }}">{{ $city->name }}</option>@endforeach</select></div>
+                            <div><label class="label" for="ds-{{ $agency->id }}">Description</label><textarea class="input py-2" rows="3" id="ds-{{ $agency->id }}" name="description" maxlength="4000"></textarea></div>
+                            <p class="text-xs text-muted">It stays private until that person passes their identity check, accepts, and publishes it.</p>
+                        </div>
+                    </details>
                     <button class="btn">Invite</button>
                 </form>
                 @if ($agency->invitations->isNotEmpty())<p class="mt-2 text-sm text-muted">Waiting: {{ $agency->invitations->pluck('email')->join(', ') }}</p>@endif

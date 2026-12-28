@@ -14,8 +14,8 @@ design. The need is that staff cannot check what they cannot see. They are kept 
 - Deleted on approval, rejection, or after 30 days undecided. A daily command removes leftovers.
 - Only `verifications.review` (verification specialist, super admin) can view them, with two-factor
   authentication; every view and decision is audited. Nobody can check their own.
-- Kept after a decision: outcome, reviewer, time, expiry and an age capped at 25. No date of birth,
-  document number or image.
+- Kept after a decision: outcome, reviewer, time, expiry and an age capped at 25, plus the date of
+  birth from the ID on the account (encrypted), so a profile can show an age. No document number or image.
 - A photo of the person holding the ID is required, so another adult's ID is not enough on its own.
   Staff compare by eye; no facial recognition. `VERIFICATION_REQUIRE_PHOTO_WITH_ID=false` turns it off,
   which was not part of the owner's request.
@@ -26,3 +26,12 @@ design. The need is that staff cannot check what they cannot see. They are kept 
 - Malware scanning is not in place; redrawing the image is the current defence.
 - Changing `APP_KEY` makes pending images unreadable. Backups must not retain the private volume longer
   than the retention above.
+
+## Update, sign-up flow (2026-12-28, owner approved)
+- New accounts are signed in at once. This lets someone find out whether an address is already
+  registered, which the earlier email-first flow did not. Sign-up is rate limited.
+- Drafts may exist before approval; review and publication require it, whatever the country's rules.
+- Agencies may prepare a profile. It becomes a draft only when the person, checked, accepts it, and only
+  they can publish it or set its contacts.
+- Gender options are per country; "Gay" and "Transsexual" start off.
+- Password minimum is 8 characters.

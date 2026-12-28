@@ -3,6 +3,7 @@
 namespace App\Domain\Locations\Models;
 
 use App\Domain\Compliance\Models\JurisdictionRule;
+use App\Domain\Profiles\Models\GenderOption;
 use App\Domain\Services\Models\ServiceCategory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -15,13 +16,27 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $iso_code
  * @property string $name
  * @property string $currency_code
+ * @property string|null $dial_code
  * @property JurisdictionRule $rule
  */
 class Country extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['iso_code', 'name', 'currency_code'];
+    protected $fillable = ['iso_code', 'name', 'currency_code', 'dial_code'];
+
+    protected $attributes = ['dial_code' => null];
+
+    protected static function booted(): void
+    {
+        static::created(fn (Country $country) => $country->genders()->createMany(GenderOption::DEFAULTS));
+    }
+
+    /** @return HasMany<GenderOption, $this> */
+    public function genders(): HasMany
+    {
+        return $this->hasMany(GenderOption::class)->orderBy('position')->orderBy('name');
+    }
 
     /** @return HasOne<JurisdictionRule, $this> */
     public function rule(): HasOne

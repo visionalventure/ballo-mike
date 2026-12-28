@@ -10,6 +10,7 @@
         </nav>
     @endif
     <h1 class="mt-1 break-words">{{ $profile->display_name }}</h1>
+    <p class="text-muted">{{ collect([$profile->gender?->name, $profile->owner->age() ? $profile->owner->age().' years old' : null])->filter()->join(', ') }}</p>
     <p class="text-muted">{{ $profile->cities->first()?->name }}, {{ $profile->country->name }}
         @if ($profile->agency) · With <a href="{{ route('agency', $profile->agency->slug) }}">{{ $profile->agency->name }}</a>@endif</p>
 
@@ -18,6 +19,14 @@
             This listing passed the checks required in {{ $profile->country->name }}
             ({{ implode(', ', $profile->country->rule->required_verifications) }}) and was reviewed by a moderator. It is not an endorsement.</p>
     @endunless
+
+    @if (! $preview && auth()->check())
+        @php($saved = \Illuminate\Support\Facades\DB::table('saved_profiles')->where('user_id', auth()->id())->where('profile_id', $profile->id)->exists())
+        <form method="POST" action="{{ route($saved ? 'account.saved.destroy' : 'account.saved.store', $profile->slug) }}" class="mt-3">
+            @csrf @if ($saved) @method('DELETE') @endif
+            <button class="btn btn-quiet">{{ $saved ? 'Remove from saved' : 'Save profile' }}</button>
+        </form>
+    @endif
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <section class="card lg:col-span-2" aria-labelledby="about">

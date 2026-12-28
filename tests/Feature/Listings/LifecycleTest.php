@@ -16,7 +16,7 @@ it('takes a listing from draft to public and records each step', function () {
 
     $profile = Profile::sole();
     expect($profile->status)->toBe(ProfileStatus::Draft)->and($owner->fresh()->hasRole('listing_owner'))->toBeTrue();
-    $profile->forceFill(['description' => 'Fictional.'])->save();
+    $profile->forceFill(['description' => 'Fictional.', 'gender_option_id' => $this->country->genders()->where('slug', 'female')->value('id')])->save();
     $profile->cities()->attach($this->country->cities()->sole()->id, ['country_id' => $this->country->id, 'is_primary' => true]);
     $profile->services()->attach($this->country->categories()->sole()->services()->sole()->id, ['country_id' => $this->country->id]);
     $status = fn (string $to) => $this->actingAs($owner)->post("/account/listings/{$profile->id}/status", ['to' => $to, 'version' => $profile->fresh()->version]);

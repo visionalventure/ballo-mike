@@ -29,6 +29,7 @@
             <x-field name="name" label="Name" required maxlength="100" />
             <x-field name="iso_code" label="ISO country code (2 letters)" required maxlength="2" />
             <x-field name="currency_code" label="ISO currency code (3 letters)" required maxlength="3" />
+            <x-field name="dial_code" label="Telephone code, digits only (optional)" maxlength="4" inputmode="numeric" />
             <button class="btn">Add country</button>
         </form>
     </section>

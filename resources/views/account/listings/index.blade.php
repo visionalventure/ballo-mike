@@ -1,5 +1,6 @@
 <x-layout title="My listings">
     <h1>My listings</h1>
+    @unless (auth()->user()->isApproved())<p class="mt-3">You can draft now. A listing is reviewed once your <a href="{{ route('account.verification') }}">identity check</a> is approved.</p>@endunless
     <ul class="mt-6 space-y-3">
         @forelse ($listings as $listing)
             <li class="card flex flex-wrap items-center justify-between gap-3">
@@ -13,9 +14,7 @@
 
     <section class="card mt-6 max-w-md" aria-labelledby="new">
         <h2 id="new">Create your listing</h2>
-        @unless (auth()->user()->isApproved())
-            <p class="mt-2">Your account must be approved first. <a href="{{ route('account.verification') }}">Identity check</a></p>
-        @elseif ($countries->isEmpty())
+        @if ($countries->isEmpty())
             <p class="mt-2 text-muted">Listings cannot be created yet: the directory is not open in any country.</p>
         @else
             <p class="mt-2 text-sm text-muted">A listing is for you only. Do not create one for another person.</p>
@@ -26,6 +25,6 @@
                 <x-field name="display_name" label="Display name" required maxlength="60" />
                 <button class="btn">Create draft</button>
             </form>
-        @endunless
+        @endif
     </section>
 </x-layout>

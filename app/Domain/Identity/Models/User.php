@@ -22,6 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $suspended_at
  * @property string|null $country_id
  * @property string|null $whatsapp_number
+ * @property string|null $date_of_birth Y-m-d
  * @property Carbon|null $two_factor_confirmed_at
  */
 class User extends Authenticatable implements MustVerifyEmailContract
@@ -33,7 +34,7 @@ class User extends Authenticatable implements MustVerifyEmailContract
 
     protected $fillable = ['name', 'email', 'password'];
 
-    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'whatsapp_number'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'whatsapp_number', 'date_of_birth'];
 
     /** A freshly created model must answer for these without a reload (strict mode). */
     protected $attributes = [
@@ -45,6 +46,8 @@ class User extends Authenticatable implements MustVerifyEmailContract
         'remember_token' => null,
         'country_id' => null,
         'whatsapp_number' => null,
+        'account_type' => null,
+        'date_of_birth' => null,
     ];
 
     protected function casts(): array
@@ -56,12 +59,18 @@ class User extends Authenticatable implements MustVerifyEmailContract
             'suspended_at' => 'datetime',
             'password' => 'hashed',
             'whatsapp_number' => 'encrypted',
+            'date_of_birth' => 'encrypted',
         ];
     }
 
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;
+    }
+
+    public function age(): ?int
+    {
+        return $this->date_of_birth ? Carbon::parse($this->date_of_birth)->age : null;
     }
 
     /** Staff have checked this person's age and identity, and the approval is still current. */

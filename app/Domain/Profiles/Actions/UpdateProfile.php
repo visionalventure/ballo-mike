@@ -6,6 +6,7 @@ use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Identity\Models\User;
 use App\Domain\Locations\Models\City;
 use App\Domain\Profiles\Models\ContactPreference;
+use App\Domain\Profiles\Models\GenderOption;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\Money;
 use App\Domain\Profiles\ProfileStatus;
@@ -31,6 +32,7 @@ class UpdateProfile
             'display_name' => ['required', 'string', 'max:60'],
             'description' => ['nullable', 'string', 'max:4000'],
             'city_id' => ['nullable', 'uuid'],
+            'gender_option_id' => ['nullable', 'uuid'],
             'service_ids' => ['array', 'max:30'],
             'service_ids.*' => ['uuid', 'distinct'],
             'rates' => ['array', 'max:10'],
@@ -55,6 +57,14 @@ class UpdateProfile
             $cityId = $data['city_id'] ?? null;
             if ($cityId && ! City::where('country_id', $locked->country_id)->whereKey($cityId)->exists()) {
                 throw ValidationException::withMessages(['city_id' => 'Choose a city in this country.']);
+            }
+
+            if (array_key_exists('gender_option_id', $data)) {
+                $genderId = $data['gender_option_id'];
+                if ($genderId && ! GenderOption::where('country_id', $locked->country_id)->where('enabled', true)->whereKey($genderId)->exists()) {
+                    throw ValidationException::withMessages(['gender_option_id' => 'Choose one of the options for this country.']);
+                }
+                $locked->forceFill(['gender_option_id' => $genderId]);
             }
 
             $serviceIds = $data['service_ids'] ?? [];

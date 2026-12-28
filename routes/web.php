@@ -3,6 +3,7 @@
 use App\Domain\Identity\Permission;
 use App\Http\Controllers\Account\AgencyController;
 use App\Http\Controllers\Account\ListingController;
+use App\Http\Controllers\Account\SavedController;
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Account\VerificationController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -38,8 +39,16 @@ Route::view('faq', 'public.faq')->name('faq');
 Route::view('cookies', 'public.cookies')->name('cookies');
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisterController::class, 'create'])->name('register');
-    Route::post('register', [RegisterController::class, 'store'])->middleware('throttle:account-forms')->name('register.store');
+    Route::get('register', [RegisterController::class, 'choose'])->name('register');
+    Route::get('register/{type}', [RegisterController::class, 'create'])->whereIn('type', ['profile', 'agency', 'browse'])->name('register.form');
+    Route::post('register/{type}', [RegisterController::class, 'store'])->whereIn('type', ['profile', 'agency', 'browse'])
+        ->middleware('throttle:account-forms')->name('register.store');
+});
+
+// Open before the email is confirmed, so that sign-up can carry straight on to it.
+Route::middleware('auth')->controller(VerificationController::class)->group(function () {
+    Route::get('account/verification', 'show')->name('account.verification');
+    Route::post('account/verification', 'store')->middleware('throttle:account-forms')->name('account.verification.store');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -48,9 +57,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('account/sessions/{key}', [SecurityController::class, 'destroySession'])
         ->middleware('password.confirm')->name('account.sessions.destroy');
 
-    Route::controller(VerificationController::class)->group(function () {
-        Route::get('account/verification', 'show')->name('account.verification');
-        Route::post('account/verification', 'store')->middleware('throttle:account-forms')->name('account.verification.store');
+    Route::controller(SavedController::class)->group(function () {
+        Route::get('account/saved', 'index')->name('account.saved');
+        Route::post('account/saved/{slug}', 'store')->name('account.saved.store');
+        Route::delete('account/saved/{slug}', 'destroy')->name('account.saved.destroy');
     });
 
     Route::prefix('account/listings')->name('account.listings.')->controller(ListingController::class)->group(function () {
@@ -110,6 +120,9 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::get('countries/{country}', [CountryController::class, 'show'])->name('countries.show');
         Route::post('countries', [CountryController::class, 'store'])->middleware('password.confirm')->name('countries.store');
         Route::put('countries/{country}', [CountryController::class, 'update'])->middleware('password.confirm')->name('countries.update');
+        Route::put('countries/{country}/dial-code', [CountryController::class, 'dialCode'])->name('countries.dial-code');
+        Route::post('countries/{country}/genders', [CountryController::class, 'storeGender'])->name('genders.store');
+        Route::patch('countries/{country}/genders/{gender}', [CountryController::class, 'toggleGender'])->scopeBindings()->name('genders.toggle');
     });
 
     Route::middleware('permission:'.Permission::ManageCategories->value)->scopeBindings()->group(function () {

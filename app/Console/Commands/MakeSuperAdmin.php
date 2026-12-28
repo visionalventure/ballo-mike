@@ -20,7 +20,7 @@ class MakeSuperAdmin extends Command
     public function handle(RecordAudit $audit): int
     {
         $email = Str::lower($this->argument('email'));
-        $password = (string) $this->secret('Password (12 characters or more)');
+        $password = (string) $this->secret('Password (8 characters or more)');
 
         $validator = Validator::make(
             ['email' => $email, 'password' => $password, 'password_confirmation' => (string) $this->secret('Repeat password')],

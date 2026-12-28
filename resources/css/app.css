@@ -43,3 +43,8 @@
     .nav-link { @apply inline-flex min-h-11 items-center px-2 text-sm text-muted no-underline hover:text-ink; }
     .table { @apply w-full text-left text-sm [&_td]:border-t [&_td]:border-line [&_td]:py-3 [&_td]:pr-4 [&_th]:py-2 [&_th]:pr-4 [&_th]:font-medium [&_th]:text-muted; }
 }
+
+@layer utilities {
+    html.js .no-js-only { display: none; }
+    html:not(.js) .js-only { display: none; }
+}

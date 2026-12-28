@@ -26,7 +26,7 @@ class AgencyController
         $roles = DB::table('agency_members')->where('user_id', $user->id)->pluck('role', 'agency_id');
 
         return view('account.agency', [
-            'agencies' => Agency::with(['country', 'members', 'profiles', 'invitations'])->whereIn('id', $roles->keys())->orderBy('name')->get(),
+            'agencies' => Agency::with(['country.cities', 'members', 'profiles', 'invitations'])->whereIn('id', $roles->keys())->orderBy('name')->get(),
             'roles' => $roles,
             'invitations' => AgencyInvitation::with('agency')->where('email', mb_strtolower($user->email))->where('expires_at', '>', now())->get(),
             'myListings' => Profile::where('owner_id', $user->id)->whereNull('agency_id')->get(),
@@ -59,8 +59,11 @@ class AgencyController
     public function invite(Request $request, Agency $agency): RedirectResponse
     {
         Gate::authorize('manage', $agency);
-        $data = $request->validate(['email' => ['required', 'email', 'max:255'], 'kind' => ['required', Rule::in(['manager', 'listing'])]]);
-        $this->agencies->invite($agency, $data['email'], $data['kind']);
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'], 'kind' => ['required', Rule::in(['manager', 'listing'])],
+            'display_name' => ['nullable', 'string', 'max:60'], 'city_id' => ['nullable', 'uuid'], 'description' => ['nullable', 'string', 'max:4000'],
+        ]);
+        $this->agencies->invite($agency, $data['email'], $data['kind'], $data);
 
         return back()->with('status', 'Invitation sent.');
     }

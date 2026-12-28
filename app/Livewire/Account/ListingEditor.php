@@ -6,6 +6,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Locations\Models\City;
 use App\Domain\Profiles\Actions\UpdateProfile;
 use App\Domain\Profiles\Models\ContactPreference;
+use App\Domain\Profiles\Models\GenderOption;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\Money;
 use App\Domain\Profiles\ProfileStatus;
@@ -28,6 +29,8 @@ class ListingEditor extends Component
 
     public string $city_id = '';
 
+    public string $gender_option_id = '';
+
     /** @var array<int, string> Browser input, so not necessarily a list. */
     public array $service_ids = [];
 
@@ -48,6 +51,7 @@ class ListingEditor extends Component
         $this->version = $profile->version;
         $this->display_name = $profile->display_name;
         $this->description = (string) $profile->description;
+        $this->gender_option_id = (string) $profile->gender_option_id;
         $this->city_id = (string) $profile->cities->first()?->id;
         $this->service_ids = $profile->services->pluck('id')->values()->all();
         $this->rates = $profile->rates->map(fn ($rate) => [
@@ -91,6 +95,7 @@ class ListingEditor extends Component
             'display_name' => $this->display_name,
             'description' => $this->description,
             'city_id' => $this->city_id ?: null,
+            'gender_option_id' => $this->gender_option_id ?: null,
             'service_ids' => array_values($this->service_ids),
             'rates' => $this->rates,
         ];
@@ -123,6 +128,7 @@ class ListingEditor extends Component
 
         return view('livewire.account.listing-editor', [
             'profile' => $profile,
+            'genders' => GenderOption::where('country_id', $profile->country_id)->where('enabled', true)->orderBy('position')->get(),
             'cities' => City::where('country_id', $profile->country_id)->orderBy('name')->get(),
             'services' => Service::with('category')->where('country_id', $profile->country_id)->where('enabled', true)
                 ->whereHas('category', fn ($category) => $category->where('enabled', true))->orderBy('name')->get()

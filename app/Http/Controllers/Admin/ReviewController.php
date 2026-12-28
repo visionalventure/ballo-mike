@@ -30,7 +30,7 @@ class ReviewController
     public function show(Profile $profile): View
     {
         return view('admin.reviews.show', [
-            'profile' => $profile->load(['country', 'owner', 'agency', 'cities', 'services', 'rates', 'history']),
+            'profile' => $profile->load(['country', 'owner', 'agency', 'gender', 'cities', 'services', 'rates', 'history']),
             'missing' => $profile->missingVerifications(),
         ]);
     }

@@ -14,6 +14,7 @@
                     <img src="{{ route('admin.verifications.document', [$check, $kind]) }}" alt="{{ $label }}" class="max-w-full"></figure>
             @endif
         @endforeach
+        @if ($check->user->date_of_birth)<p class="card mt-4">Date of birth given at sign-up: <strong>{{ \Illuminate\Support\Carbon::parse($check->user->date_of_birth)->format('j F Y') }}</strong>. Enter the one on the ID; it replaces this.</p>@endif
         <form method="POST" action="{{ route('admin.verifications.decide', $check) }}" class="card mt-4 max-w-md space-y-3">
             @csrf
             <x-field name="born_on" label="Date of birth on the ID" type="date" />

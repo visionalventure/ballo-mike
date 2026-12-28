@@ -31,6 +31,8 @@ use Illuminate\Support\Facades\DB;
  * @property string $display_name
  * @property string $slug
  * @property string|null $description
+ * @property string|null $gender_option_id
+ * @property GenderOption|null $gender
  * @property ProfileStatus $status
  * @property string|null $status_reason
  * @property int $version
@@ -48,7 +50,7 @@ class Profile extends Model
     protected $fillable = ['display_name', 'description'];
 
     protected $attributes = [
-        'status' => 'draft', 'version' => 1, 'agency_id' => null, 'description' => null,
+        'status' => 'draft', 'version' => 1, 'agency_id' => null, 'description' => null, 'gender_option_id' => null,
         'status_reason' => null, 'published_at' => null, 'expires_at' => null, 'deleted_at' => null,
     ];
 
@@ -73,6 +75,12 @@ class Profile extends Model
     public function agency(): BelongsTo
     {
         return $this->belongsTo(Agency::class);
+    }
+
+    /** @return BelongsTo<GenderOption, $this> */
+    public function gender(): BelongsTo
+    {
+        return $this->belongsTo(GenderOption::class, 'gender_option_id');
     }
 
     /** @return BelongsToMany<City, $this> */
@@ -124,12 +132,20 @@ class Profile extends Model
             ->whereHas('owner', fn (Builder $owner) => $owner->whereNull('suspended_at'))
             ->where(fn (Builder $q) => $q->whereNull('profiles.agency_id')
                 ->orWhereHas('agency', fn (Builder $agency) => $agency->where('status', 'approved')))
+            // An option switched off for a country takes its listings off the site at once.
+            ->where(fn (Builder $q) => $q->whereNull('profiles.gender_option_id')->orWhereHas('gender', fn (Builder $g) => $g->where('enabled', true)))
             // No required verification may be missing or expired.
             ->whereNotExists(fn (QueryBuilder $missing) => $missing
                 ->from('jurisdiction_rules as rule')
-                ->crossJoin(DB::raw('jsonb_array_elements_text(rule.required_verifications) as required(type)'))
+                ->crossJoin(DB::raw(self::requiredSql()))
                 ->whereColumn('rule.country_id', 'profiles.country_id')
                 ->whereRaw(self::unmetRequirementSql()));
+    }
+
+    /** Every listed person is checked for age and identity, whatever else their country requires. */
+    private static function requiredSql(): string
+    {
+        return "jsonb_array_elements_text(rule.required_verifications || '[\"age\",\"identity\"]'::jsonb) as required(type)";
     }
 
     /**
@@ -161,10 +177,10 @@ class Profile extends Model
     {
         return DB::table('profiles')
             ->join('jurisdiction_rules as rule', 'rule.country_id', '=', 'profiles.country_id')
-            ->crossJoin(DB::raw('jsonb_array_elements_text(rule.required_verifications) as required(type)'))
+            ->crossJoin(DB::raw(self::requiredSql()))
             ->where('profiles.id', $this->id)
             ->whereRaw(self::unmetRequirementSql())
-            ->pluck('required.type')->map(fn (mixed $type) => (string) $type)->values()->all();
+            ->pluck('required.type')->map(fn (mixed $type) => (string) $type)->unique()->values()->all();
     }
 
     protected static function newFactory(): ProfileFactory

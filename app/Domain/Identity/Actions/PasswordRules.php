@@ -9,6 +9,6 @@ class PasswordRules
     /** @return list<mixed> */
     public static function get(): array
     {
-        return ['required', 'string', Password::min(12), 'max:200', 'confirmed'];
+        return ['required', 'string', Password::min(8), 'max:200', 'confirmed'];
     }
 }

@@ -1,6 +1,7 @@
 <x-layout title="Identity check">
     <div class="mx-auto max-w-xl">
         <h1>Identity check</h1>
+        @unless (auth()->user()->hasVerifiedEmail())<p class="mt-3 text-sm">Also open the link we emailed you; you need it before you can continue after this step.</p>@endunless
         @if ($approved)
             <p class="card mt-6"><span class="badge badge-on">Account approved</span> Your age and identity have been checked.</p>
         @elseif ($latest?->status === 'pending')

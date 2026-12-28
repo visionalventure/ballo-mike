@@ -84,8 +84,14 @@ class TransitionProfile
 
     private function assertComplete(Profile $profile): void
     {
-        $profile->load(['cities', 'services']);
+        $profile->load(['cities', 'services', 'gender', 'owner']);
+
+        if (! $profile->owner->isApproved()) {
+            $this->fail('The identity check must be approved before this can be reviewed.');
+        }
+
         $missing = array_keys(array_filter([
+            'a gender option' => ! $profile->gender?->enabled && $profile->country()->firstOrFail()->genders()->where('enabled', true)->exists(),
             'a description' => blank($profile->description),
             'a city' => $profile->cities->isEmpty(),
             'at least one service' => $profile->services->isEmpty(),

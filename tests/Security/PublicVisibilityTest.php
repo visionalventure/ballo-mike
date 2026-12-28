@@ -44,6 +44,7 @@ it('hides a listing the moment any condition lapses', function (Closure $break) 
     'minimum age raised' => [fn (Profile $p) => $p->country->rule->update(['minimum_age' => 21])],
     'new check required' => [fn (Profile $p) => $p->country->rule->update(['required_verifications' => ['age', 'identity', 'listing']])],
     'owner suspended' => [fn (Profile $p) => $p->owner->forceFill(['suspended_at' => now()])->save()],
+    'gender option switched off' => [fn (Profile $p) => $p->gender()->update(['enabled' => false])],
     'listing deleted' => [fn (Profile $p) => $p->delete()],
 ]);
 
@@ -96,9 +97,9 @@ it('shows operator pages only once published and records consent', function () {
     auth()->logout();
     $this->get('/pages/terms')->assertOk()->assertSee('Fictional terms.');
 
-    $signup = ['country_id' => $this->country->id, 'whatsapp_number' => '+15550100123', 'name' => 'Sam', 'email' => 'new@example.test', 'adult' => '1', 'password' => 'correct-horse-battery', 'password_confirmation' => 'correct-horse-battery'];
-    $this->post('/register', $signup)->assertSessionHasErrors('terms');
-    $this->post('/register', [...$signup, 'terms' => '1'])->assertSessionHasNoErrors();
+    $signup = ['country_id' => $this->country->id, 'whatsapp_number' => '+15550100123', 'name' => 'Sam', 'email' => 'new@example.test', 'adult' => '1', 'password' => 'correct-horse-battery'];
+    $this->post('/register/browse', $signup)->assertSessionHasErrors('terms');
+    $this->post('/register/browse', [...$signup, 'terms' => '1'])->assertSessionHasNoErrors();
     $this->assertDatabaseHas('consent_logs', ['document' => 'terms', 'version' => 1]);
 });
 

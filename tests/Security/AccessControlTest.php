@@ -76,7 +76,7 @@ it('never serialises secrets', function () {
 
 it('creates super administrators only from the console', function () {
     $this->artisan('app:make-super-admin', ['email' => 'Root@Example.com'])
-        ->expectsQuestion('Password (12 characters or more)', 'a-long-enough-passphrase')
+        ->expectsQuestion('Password (8 characters or more)', 'a-long-enough-passphrase')
         ->expectsQuestion('Repeat password', 'a-long-enough-passphrase')
         ->assertSuccessful();
 

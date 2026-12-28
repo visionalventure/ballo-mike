@@ -64,7 +64,10 @@ function openCountry(string $iso = 'ZZ', string $name = 'Testland', array $rules
 function listing(Country $country, ?User $owner = null): Profile
 {
     $profile = Profile::factory()->make(['owner_id' => ($owner ?? User::factory()->create())->id]);
-    $profile->forceFill(['country_id' => $country->id])->save();
+    $profile->forceFill(['country_id' => $country->id, 'gender_option_id' => $country->genders()->where('slug', 'female')->value('id')])->save();
+    if (! $profile->owner()->firstOrFail()->isApproved()) {
+        verify($profile->owner()->firstOrFail());
+    }
     $profile->cities()->attach($country->cities()->sole()->id, ['country_id' => $country->id, 'is_primary' => true]);
     $profile->services()->attach(Service::where('country_id', $country->id)->value('id'), ['country_id' => $country->id]);
 
@@ -91,7 +94,6 @@ function published(Country $country): Profile
 {
     $profile = listing($country);
     $owner = $profile->owner;
-    verify($owner);
     move($profile, ProfileStatus::PendingReview, $owner);
     move($profile, ProfileStatus::Approved, staff(Role::Moderator));
 
