@@ -17,7 +17,7 @@ class RegisterUser
     public function __construct(private RecordAudit $audit) {}
 
     /** Behaves identically to the caller whether or not the address is taken. */
-    public function __invoke(string $name, string $email, string $password): void
+    public function __invoke(string $name, string $email, string $password, string $countryId, string $whatsapp): void
     {
         $existing = User::where('email', $email)->first();
 
@@ -29,9 +29,9 @@ class RegisterUser
         }
 
         try {
-            $user = DB::transaction(function () use ($name, $email, $password) {
+            $user = DB::transaction(function () use ($name, $email, $password, $countryId, $whatsapp) {
                 $user = new User(compact('name', 'email', 'password'));
-                $user->forceFill(['adult_attested_at' => now()])->save();
+                $user->forceFill(['adult_attested_at' => now(), 'country_id' => $countryId, 'whatsapp_number' => $whatsapp])->save();
                 $user->assignRole(Role::RegisteredUser->value);
                 foreach (SitePage::whereIn('slug', ['terms', 'privacy'])->where('published', true)->get() as $page) {
                     DB::table('consent_logs')->insert([

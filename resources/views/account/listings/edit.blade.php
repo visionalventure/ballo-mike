@@ -19,7 +19,7 @@
         <p role="alert" class="mt-4 rounded-control border border-danger p-3 text-sm text-danger">Moderator note: {{ $profile->status_reason }}</p>
     @endif
     @if ($missing && in_array($status, ['draft', 'pending_review', 'approved', 'published']))
-        <p class="mt-4 rounded-control border border-line bg-surface p-3 text-sm">Before this can be published these checks are still needed: <strong>{{ implode(', ', $missing) }}</strong>. Online verification is not available yet.</p>
+        <p class="mt-4 rounded-control border border-line bg-surface p-3 text-sm">Before this can be published these checks are still needed: <strong>{{ implode(', ', $missing) }}</strong>. <a href="{{ route('account.verification') }}">Identity check</a></p>
     @endif
 
     <div class="mt-4 flex flex-wrap gap-3">

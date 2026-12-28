@@ -5,12 +5,17 @@
   visible while changes wait would need stored revisions.
 
 ## Deferred from Phase 1
-- Photos and verification (Phase 2); search and sorting (3); reviews, report button (4); featured
+- Photos (Phase 2); search and sorting (3); reviews, report button (4); featured
   listings (5). There is no way to report a listing yet, so do not open to the public before Phase 4.
 - No screen to delete or rename places, services or categories, or to delete a listing or agency.
 - Agency owners cannot withdraw a pending invitation; it expires after seven days.
 - No user_profiles table: nothing needs one yet.
 - Moderators are not emailed about new submissions, and owners not about decisions.
+
+## Identity check follow-ups
+- No screen to change country or WhatsApp number, or to lift an under-age suspension.
+- Approvals expire after two years with no reminder.
+- Accounts awaiting a check are not emailed to staff; reviewers look at the queue.
 
 ## Gaps left by Phase 0
 - Staff roles are assigned from the console (`app:assign-role`). Needs a user screen.

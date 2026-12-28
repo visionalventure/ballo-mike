@@ -35,7 +35,7 @@ RUN npm run build
 FROM base AS production
 COPY --from=vendor /var/www/html ./
 COPY --from=assets /app/public/build ./public/build
-RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+RUN mkdir -p storage/app/private storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
  && chown -R www-data:www-data storage bootstrap/cache
 USER www-data
 

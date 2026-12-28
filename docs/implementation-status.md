@@ -1,5 +1,10 @@
 # Implementation status
 
+## Phase 2: identity check done; listing photos not started (2026-12-28)
+Registration asks for country and WhatsApp number. Staff check photo ID in the backend and approve the
+account; see decisions/0002. Verified: 119 Pest tests, Pint, PHPStan, and a browser run including upload
+and approval with no test-script shortcuts. Listing photos, their scanning and object storage remain.
+
 ## Phase 1: complete, awaiting Gate 1 approval (2026-12-28)
 - Per country, from the backend: regions, counties, cities, categories and services.
 - Listings: draft, autosave with version-conflict protection, rates in the country currency, contact
@@ -10,8 +15,8 @@
 - Public home, browse, country and city pages, listing and agency pages, about, safety, questions,
   cookies, sitemap, robots. Operator-written terms, privacy and contact pages, with consent records.
 
-**Publishing needs verification that does not exist yet.** Where a country requires age or identity
-checks, no real listing can be published until Phase 2 adds the provider workflow.
+Age and identity checks are now done in-house (Phase 2). Countries that require `business` or `listing`
+checks still cannot publish: nothing grants those.
 
 Verified: 107 Pest tests (410 assertions), Pint, PHPStan level 6, and a browser run from empty database
 to published listing (verification records created by the test script), with no console or CSP errors

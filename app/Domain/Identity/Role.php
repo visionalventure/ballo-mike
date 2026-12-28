@@ -20,7 +20,8 @@ enum Role: string
         return match ($this) {
             self::SuperAdmin => Permission::cases(),
             self::Moderator => [Permission::AdminAccess, Permission::ModerateListings],
-            self::VerificationSpecialist, self::FinanceAdmin => [Permission::AdminAccess],
+            self::VerificationSpecialist => [Permission::AdminAccess, Permission::ReviewVerifications],
+            self::FinanceAdmin => [Permission::AdminAccess],
             default => [],
         };
     }

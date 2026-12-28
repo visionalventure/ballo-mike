@@ -3,7 +3,6 @@
 use App\Domain\Agencies\Actions\ManageAgency;
 use App\Domain\Agencies\Models\Agency;
 use App\Domain\Agencies\Models\AgencyInvitation;
-use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Role;
 use App\Domain\Profiles\Actions\UpdateProfile;
 use App\Domain\Profiles\ProfileStatus;
@@ -14,13 +13,16 @@ use Illuminate\Validation\ValidationException;
 beforeEach(function () {
     Notification::fake();
     $this->country = openCountry();
-    $this->boss = User::factory()->create();
+    $this->boss = member();
     $this->agency = app(ManageAgency::class)->create($this->boss, $this->country, 'Sample Agency', 'Fictional.');
 });
 
 /** @return Model */
 function affiliate(Agency $agency, $profile)
 {
+    if (! $profile->owner->isApproved()) {
+        verify($profile->owner);
+    }
     app(ManageAgency::class)->invite($agency, $profile->owner->email, 'listing');
     app(ManageAgency::class)->accept(AgencyInvitation::where('kind', 'listing')->latest()->first(), $profile->owner, $profile);
 
@@ -31,6 +33,7 @@ it('lets a listing join only when its own person accepts', function () {
     $profile = listing($this->country);
     $this->actingAs($this->boss)->post("/account/agency/{$this->agency->id}/invitations", ['email' => $profile->owner->email, 'kind' => 'listing']);
     $invitation = AgencyInvitation::sole();
+    verify($profile->owner);
     expect($profile->fresh()->agency_id)->toBeNull();
 
     $this->actingAs($this->boss)->post("/account/agency/invitations/{$invitation->id}", ['profile_id' => $profile->id])->assertNotFound();
@@ -42,7 +45,7 @@ it('lets a listing join only when its own person accepts', function () {
 it('confines managers to their own agency and keeps contacts with the listed person', function () {
     $profile = affiliate($this->agency, listing($this->country));
     $independent = listing($this->country);
-    $manager = User::factory()->create();
+    $manager = member();
     app(ManageAgency::class)->invite($this->agency, $manager->email, 'manager');
     app(ManageAgency::class)->accept(AgencyInvitation::where('kind', 'manager')->sole(), $manager, null);
 
@@ -62,7 +65,6 @@ it('confines managers to their own agency and keeps contacts with the listed per
 it('never lets an agency publish for someone', function () {
     $this->agency->forceFill(['status' => 'approved'])->save();
     $profile = affiliate($this->agency, listing($this->country));
-    verify($profile->owner);
     move($profile, ProfileStatus::PendingReview, $this->boss);
     move($profile, ProfileStatus::Approved, staff(Role::Moderator));
 

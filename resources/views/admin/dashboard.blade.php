@@ -1,6 +1,7 @@
 <x-layout title="Admin">
     <h1>Admin</h1>
     <nav aria-label="Admin" class="mt-3 flex gap-4 text-sm">
+        @can('verifications.review')<a href="{{ route('admin.verifications.index') }}">Identity checks</a>@endcan
         @can('listings.moderate')<a href="{{ route('admin.reviews.index') }}">Review queue</a>@endcan
         @can('pages.manage')<a href="{{ route('admin.pages.index') }}">Pages</a>@endcan
         @can('countries.manage')<a href="{{ route('admin.countries.index') }}">Countries</a>@endcan
@@ -13,6 +14,6 @@
             @endforeach
         </dl>
     @else
-        @cannot('listings.moderate')<p class="card mt-6 text-muted">Tools for your role arrive in a later release.</p>@endcannot
+        @if (auth()->user()->canAny(['listings.moderate', 'verifications.review']) === false)<p class="card mt-6 text-muted">Tools for your role arrive in a later release.</p>@endif
     @endcan
 </x-layout>

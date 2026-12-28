@@ -3,5 +3,6 @@
     <dl class="card mt-6 grid gap-4 sm:grid-cols-2">
         <div><dt class="text-sm text-muted">Name</dt><dd>{{ auth()->user()->name }}</dd></div>
         <div><dt class="text-sm text-muted">Email</dt><dd>{{ auth()->user()->email }} <span class="badge badge-on">Email verified</span></dd></div>
+        <div><dt class="text-sm text-muted">Identity check</dt><dd><a href="{{ route('account.verification') }}">{{ auth()->user()->isApproved() ? 'Approved' : 'Not yet approved' }}</a></dd></div>
     </dl>
 </x-layout>

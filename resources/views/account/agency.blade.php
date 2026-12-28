@@ -67,7 +67,9 @@
         </section>
     @endforeach
 
-    @if ($roles->doesntContain('owner') && $countries->isNotEmpty())
+    @unless (auth()->user()->isApproved())
+        <p class="card mt-6">To register or join an agency your account must be approved first. <a href="{{ route('account.verification') }}">Identity check</a></p>
+    @elseif ($roles->doesntContain('owner') && $countries->isNotEmpty())
         <section class="card mt-6 max-w-md" aria-labelledby="new-agency">
             <h2 id="new-agency">Register an agency</h2>
             <form method="POST" action="{{ route('account.agency.store') }}" class="mt-4 space-y-3">
@@ -81,5 +83,5 @@
         </section>
     @elseif ($agencies->isEmpty())
         <p class="card mt-6 text-muted">Agencies cannot be registered yet: the directory is not open in any country.</p>
-    @endif
+    @endunless
 </x-layout>

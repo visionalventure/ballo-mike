@@ -17,6 +17,10 @@ class CreateProfile
 
     public function __invoke(User $owner, Country $country, string $displayName): Profile
     {
+        if (! $owner->isApproved()) {
+            throw ValidationException::withMessages(['display_name' => 'Your account must be approved first.']);
+        }
+
         if (! Country::query()->available()->whereKey($country->id)->exists()) {
             throw ValidationException::withMessages(['country_id' => 'Listings are not open in that country.']);
         }

@@ -4,6 +4,7 @@ use App\Domain\Identity\Permission;
 use App\Http\Controllers\Account\AgencyController;
 use App\Http\Controllers\Account\ListingController;
 use App\Http\Controllers\Account\SecurityController;
+use App\Http\Controllers\Account\VerificationController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\VerificationController as IdentityReviewController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Public\DirectoryController;
 use Illuminate\Http\Request;
@@ -46,6 +48,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('account/sessions/{key}', [SecurityController::class, 'destroySession'])
         ->middleware('password.confirm')->name('account.sessions.destroy');
 
+    Route::controller(VerificationController::class)->group(function () {
+        Route::get('account/verification', 'show')->name('account.verification');
+        Route::post('account/verification', 'store')->middleware('throttle:account-forms')->name('account.verification.store');
+    });
+
     Route::prefix('account/listings')->name('account.listings.')->controller(ListingController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->middleware('throttle:account-forms')->name('store');
@@ -76,6 +83,13 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::get('reviews/{profile}', 'show')->name('reviews.show');
         Route::post('reviews/{profile}', 'decide')->name('reviews.decide');
         Route::post('agencies/{agency}/decision', 'decideAgency')->name('agencies.decide');
+    });
+
+    Route::middleware('permission:'.Permission::ReviewVerifications->value)->controller(IdentityReviewController::class)->group(function () {
+        Route::get('verifications', 'index')->name('verifications.index');
+        Route::get('verifications/{verification}', 'show')->name('verifications.show');
+        Route::get('verifications/{verification}/documents/{kind}', 'document')->name('verifications.document');
+        Route::post('verifications/{verification}', 'decide')->name('verifications.decide');
     });
 
     Route::middleware('permission:'.Permission::ManagePlaces->value)->scopeBindings()->controller(PlaceController::class)->group(function () {

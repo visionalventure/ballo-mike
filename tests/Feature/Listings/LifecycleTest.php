@@ -5,12 +5,13 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Role;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\ProfileStatus;
+use App\Domain\Verification\Models\Verification;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(fn () => $this->country = openCountry());
 
 it('takes a listing from draft to public and records each step', function () {
-    $owner = User::factory()->create();
+    $owner = member();
     $this->actingAs($owner)->post('/account/listings', ['country_id' => $this->country->id, 'display_name' => 'Alex Example'])->assertRedirect();
 
     $profile = Profile::sole();
@@ -26,8 +27,9 @@ it('takes a listing from draft to public and records each step', function () {
     $this->actingAs(staff(Role::Moderator))
         ->post("/admin/reviews/{$profile->id}", ['to' => 'approved', 'version' => $profile->fresh()->version])->assertSessionHasNoErrors();
 
-    $status('published')->assertSessionHasErrors('status'); // nothing verified yet
-    verify($owner);
+    Verification::query()->update(['status' => 'revoked']);
+    $status('published')->assertSessionHasErrors('status'); // approval withdrawn since review
+    Verification::query()->update(['status' => 'approved']);
     $status('published')->assertSessionHasNoErrors();
 
     $this->get("/listings/{$profile->slug}")->assertOk()->assertSee('Alex Example')->assertSee('Required checks complete');

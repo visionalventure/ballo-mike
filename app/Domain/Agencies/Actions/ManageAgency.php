@@ -23,6 +23,10 @@ class ManageAgency
 
     public function create(User $owner, Country $country, string $name, ?string $description): Agency
     {
+        if (! $owner->isApproved()) {
+            throw ValidationException::withMessages(['name' => 'Your account must be approved first.']);
+        }
+
         if (! Country::query()->available()->whereKey($country->id)->exists()) {
             throw ValidationException::withMessages(['country_id' => 'Agencies are not open in that country.']);
         }
@@ -75,6 +79,10 @@ class ManageAgency
     public function accept(AgencyInvitation $invitation, User $user, ?Profile $profile): void
     {
         abort_unless($invitation->email === Str::lower($user->email) && $user->hasVerifiedEmail() && $invitation->expires_at->isFuture(), 404);
+
+        if (! $user->isApproved()) {
+            throw ValidationException::withMessages(['profile_id' => 'Your account must be approved first.']);
+        }
 
         DB::transaction(function () use ($invitation, $user, $profile) {
             $agency = $invitation->agency()->firstOrFail();

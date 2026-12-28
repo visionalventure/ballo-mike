@@ -97,3 +97,12 @@ function published(Country $country): Profile
 
     return move($profile, ProfileStatus::Published, $owner)->load('owner');
 }
+
+/** An account whose identity check has been approved. */
+function member(): User
+{
+    $user = User::factory()->create();
+    verify($user);
+
+    return $user;
+}

@@ -31,3 +31,5 @@ profiles, profile_locations, profile_services, rates, profile_contact_preference
 profile_status_history, verifications, site_pages, consent_logs. `verifications` replaces the proposed
 request and age tables until Phase 2 designs the provider workflow; it stores outcomes only.
 Same-country links are enforced by composite foreign keys on (id, country_id).
+
+Built in Phase 2 so far: users.country_id and whatsapp_number (encrypted), verification_requests.

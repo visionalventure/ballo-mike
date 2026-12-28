@@ -13,7 +13,9 @@
 
     <section class="card mt-6 max-w-md" aria-labelledby="new">
         <h2 id="new">Create your listing</h2>
-        @if ($countries->isEmpty())
+        @unless (auth()->user()->isApproved())
+            <p class="mt-2">Your account must be approved first. <a href="{{ route('account.verification') }}">Identity check</a></p>
+        @elseif ($countries->isEmpty())
             <p class="mt-2 text-muted">Listings cannot be created yet: the directory is not open in any country.</p>
         @else
             <p class="mt-2 text-sm text-muted">A listing is for you only. Do not create one for another person.</p>
@@ -24,6 +26,6 @@
                 <x-field name="display_name" label="Display name" required maxlength="60" />
                 <button class="btn">Create draft</button>
             </form>
-        @endif
+        @endunless
     </section>
 </x-layout>

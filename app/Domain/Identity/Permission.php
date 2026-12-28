@@ -12,5 +12,6 @@ enum Permission: string
     case ModerateListings = 'listings.moderate';
     case ManagePlaces = 'places.manage';
     case ManagePages = 'pages.manage';
+    case ReviewVerifications = 'verifications.review';
     case ViewHorizon = 'horizon.view';
 }
