@@ -1,5 +1,9 @@
 # Implementation status
 
+## Phase 4 (lightweight): reporting and takedown (2026-12-28)
+See decisions/0005. Verified: 181 Pest tests, Pint, PHPStan and a browser run including the urgent email.
+Reviews and restrictions from the original brief were left out at the owner's request for something light.
+
 ## "Online now" (2026-12-28)
 Off until the listed person turns it on for a listing. Online means signed in and active in the last
 15 minutes; visitors never see a time, nothing is recorded for people who have not opted in, and

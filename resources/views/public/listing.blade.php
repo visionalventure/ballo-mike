@@ -69,4 +69,8 @@
             </section>
         </div>
     </div>
+
+    @unless ($preview)
+        <p class="mt-6 text-sm"><a class="nav-link underline" href="{{ route('listing.report', $profile->slug) }}" rel="nofollow">Report this listing</a></p>
+    @endunless
 </x-layout>

@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(60)->by('contact-day:'.$request->ip()),
         ]);
         RateLimiter::for('suggestions', fn (Request $request) => Limit::perMinute(60)->by('suggest:'.$request->ip()));
+        RateLimiter::for('reports', fn (Request $request) => [
+            Limit::perHour(5)->by('report-hour:'.$request->ip()),
+            Limit::perDay(10)->by('report-day:'.$request->ip()),
+        ]);
         RateLimiter::for('photos', fn (Request $request) => Limit::perHour(30)->by('photos:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(20)->by('invite:'.$request->user()?->getAuthIdentifier()));
         View::composer('components.layout', fn ($view) => $view->with('footerPages', SitePage::where('published', true)->orderBy('title')->get(['slug', 'title'])));

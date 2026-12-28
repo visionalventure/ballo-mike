@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PhotoController as AdminPhotoController;
 use App\Http\Controllers\Admin\PlaceController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\TierController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\Public\AlertController;
 use App\Http\Controllers\Public\DirectoryController;
+use App\Http\Controllers\Public\ReportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +41,11 @@ Route::controller(DirectoryController::class)->group(function () {
     Route::get('pages/{slug}', 'page')->name('page');
     Route::get('sitemap.xml', 'sitemap')->name('sitemap');
     Route::get('robots.txt', 'robots');
+});
+
+Route::controller(ReportController::class)->group(function () {
+    Route::get('listings/{slug}/report', 'create')->name('listing.report');
+    Route::post('listings/{slug}/report', 'store')->middleware('throttle:reports')->name('listing.report.store');
 });
 
 Route::middleware('signed')->controller(AlertController::class)->whereUuid('search')->group(function () {
@@ -125,6 +132,11 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::get('reviews/{profile}', 'show')->name('reviews.show');
         Route::post('reviews/{profile}', 'decide')->name('reviews.decide');
         Route::post('agencies/{agency}/decision', 'decideAgency')->name('agencies.decide');
+    });
+
+    Route::middleware('permission:'.Permission::ModerateListings->value)->controller(AdminReportController::class)->group(function () {
+        Route::get('reports', 'index')->name('reports.index');
+        Route::post('reports/{profile}', 'decide')->whereUuid('profile')->name('reports.decide');
     });
 
     Route::middleware('permission:'.Permission::ModerateListings->value)->controller(AdminPhotoController::class)->group(function () {

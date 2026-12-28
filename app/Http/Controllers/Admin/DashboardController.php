@@ -8,6 +8,7 @@ use App\Domain\Locations\Models\Country;
 use App\Domain\Media\Models\Media;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\ProfileStatus;
+use App\Domain\Safety\Models\Report;
 use App\Domain\Verification\Models\VerificationRequest;
 use Illuminate\Contracts\View\View;
 
@@ -22,6 +23,7 @@ class DashboardController
                 'Countries entered' => Country::count(),
                 'Countries open' => Country::query()->available()->count(),
                 'Identity checks waiting' => VerificationRequest::where('status', 'pending')->count(),
+                'Listings with open reports' => Report::whereNull('resolved_at')->distinct()->count('profile_id'),
                 'Photos awaiting review' => Media::where('status', 'pending')->count(),
                 'Listings awaiting review' => Profile::where('status', ProfileStatus::PendingReview)->count(),
                 'Listings published' => Profile::query()->visibleToPublic()->count(),

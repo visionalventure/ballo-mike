@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\DB;
  * @property ProfileStatus $status
  * @property string|null $status_reason
  * @property bool $show_online
+ * @property Carbon|null $hidden_at
  * @property int $version
  * @property Carbon|null $published_at
  * @property Carbon|null $expires_at
@@ -57,12 +58,12 @@ class Profile extends Model
 
     protected $attributes = [
         'status' => 'draft', 'version' => 1, 'agency_id' => null, 'description' => null, 'gender_option_id' => null,
-        'status_reason' => null, 'show_online' => false, 'published_at' => null, 'expires_at' => null, 'deleted_at' => null,
+        'status_reason' => null, 'show_online' => false, 'hidden_at' => null, 'published_at' => null, 'expires_at' => null, 'deleted_at' => null,
     ];
 
     protected function casts(): array
     {
-        return ['status' => ProfileStatus::class, 'show_online' => 'boolean', 'published_at' => 'datetime', 'expires_at' => 'datetime'];
+        return ['status' => ProfileStatus::class, 'show_online' => 'boolean', 'hidden_at' => 'datetime', 'published_at' => 'datetime', 'expires_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -164,6 +165,7 @@ class Profile extends Model
     public function scopeVisibleToPublic(Builder $query): void
     {
         $query->where('profiles.status', ProfileStatus::Published->value)
+            ->whereNull('profiles.hidden_at') // held while a report is checked
             ->where(fn (Builder $q) => $q->whereNull('profiles.expires_at')->orWhere('profiles.expires_at', '>', now()))
             ->whereHas('country', fn (Builder $country) => $country->available())
             ->whereHas('owner', fn (Builder $owner) => $owner->whereNull('suspended_at'))

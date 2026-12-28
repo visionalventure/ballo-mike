@@ -29,6 +29,10 @@
         </form>
     @endif
 
+    @if ($profile->hidden_at)
+        <p role="alert" class="mt-4 rounded-control border border-danger p-3 text-sm text-danger">This listing is hidden from the public while our team checks a safety concern.</p>
+    @endif
+
     @if ($profile->status_reason)
         <p role="alert" class="mt-4 rounded-control border border-danger p-3 text-sm text-danger">Moderator note: {{ $profile->status_reason }}</p>
     @endif

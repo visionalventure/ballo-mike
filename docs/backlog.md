@@ -14,7 +14,6 @@
 
 ## Before real users
 - Escalation and evidence procedure for suspected abuse material (decisions/0003).
-- Public report and takedown route (Phase 4).
 
 ## Media follow-ups
 - Object storage adapter; video; reordering beyond choosing the main photo.
