@@ -6,10 +6,14 @@ use App\Domain\Agencies\Models\Agency;
 use App\Domain\Content\Models\SitePage;
 use App\Domain\Locations\Models\City;
 use App\Domain\Locations\Models\Country;
+use App\Domain\Locations\Models\Region;
 use App\Domain\Profiles\Models\Profile;
+use App\Domain\Search\Criteria;
+use App\Domain\Search\ListingSearch;
 use App\Domain\Services\Models\ServiceCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -25,40 +29,38 @@ class DirectoryController
         ]);
     }
 
-    public function browse(Request $request, ?string $iso = null, ?string $citySlug = null): View
+    public function browse(Request $request, ListingSearch $search, ?string $iso = null, ?string $citySlug = null): View
     {
-        $country = $city = null;
-        $iso ??= $request->string('country')->toString() ?: null;
-
-        if ($iso !== null) {
-            $country = Country::query()->available()->where('iso_code', strtoupper($iso))->firstOrFail();
-        }
-
-        $citySlug ??= $request->string('city')->toString() ?: null;
-
-        if ($country && $citySlug !== null) {
-            $city = City::where('country_id', $country->id)->where('slug', $citySlug)->firstOrFail();
-        }
-
-        $category = $country ? $request->string('category')->toString() ?: null : null;
-        $type = in_array($request->query('type'), ['individual', 'agency'], true) ? $request->query('type') : null;
-
-        $listings = Profile::query()->visibleToPublic()->with(self::CARD)
-            ->when($country, fn (Builder $q) => $q->where('profiles.country_id', $country->id))
-            ->when($city, fn (Builder $q) => $q->whereHas('cities', fn (Builder $c) => $c->where('cities.id', $city->id)))
-            ->when($category, fn (Builder $q) => $q->whereHas('services', fn (Builder $s) => $s->where('enabled', true)
-                ->whereHas('category', fn (Builder $c) => $c->where('slug', $category)->where('enabled', true))))
-            ->when($type === 'individual', fn (Builder $q) => $q->whereNull('agency_id'))
-            ->when($type === 'agency', fn (Builder $q) => $q->whereNotNull('agency_id'))
-            ->latest('published_at')->latest('id')
-            ->paginate(24)->withQueryString();
+        $criteria = Criteria::from(array_merge($request->query(), array_filter(['country' => $iso, 'city' => $citySlug])));
+        $country = $criteria->country;
+        $listings = $search->query($criteria)->with(self::CARD)->paginate(24)->withQueryString();
 
         return view('public.browse', [
-            'listings' => $listings, 'country' => $country, 'city' => $city, 'category' => $category, 'type' => $type,
+            'listings' => $listings, 'criteria' => $criteria, 'degraded' => $search->degraded,
             'countries' => Country::query()->available()->orderBy('name')->get(),
+            'regions' => $country ? Region::where('country_id', $country->id)->orderBy('name')->get() : collect(),
             'cities' => $country ? City::where('country_id', $country->id)->orderBy('name')->get() : collect(),
             'categories' => $country ? ServiceCategory::where('country_id', $country->id)->where('enabled', true)->orderBy('name')->get() : collect(),
+            'genders' => $country ? $country->genders()->where('enabled', true)->get() : collect(),
         ]);
+    }
+
+    /** Names of places and listings for the search box, from what the visitor could see anyway. */
+    public function suggest(Request $request, ListingSearch $search): JsonResponse
+    {
+        $criteria = Criteria::from($request->only(['q', 'country']));
+
+        if (mb_strlen($criteria->text) < 2) {
+            return response()->json([]);
+        }
+
+        $like = addcslashes($criteria->text, '%_\\').'%';
+        $cities = City::query()->where('name', 'ilike', $like)
+            ->whereHas('country', fn (Builder $c) => $c->available()->when($criteria->country, fn (Builder $q) => $q->whereKey($criteria->country?->id)))
+            ->orderBy('name')->limit(4)->pluck('name');
+        $names = $search->query($criteria)->limit(6)->pluck('display_name');
+
+        return response()->json($cities->merge($names)->unique()->values());
     }
 
     public function listing(string $slug): View

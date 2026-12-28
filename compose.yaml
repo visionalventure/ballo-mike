@@ -37,9 +37,14 @@ services:
   redis:
     image: redis:7.4-alpine
     healthcheck: { test: ['CMD', 'redis-cli', 'ping'], interval: 5s, retries: 10 }
+  meilisearch:
+    image: getmeili/meilisearch:v1.15
+    environment: { MEILI_MASTER_KEY: local-only-search-key, MEILI_NO_ANALYTICS: 'true' }
+    volumes: ['searchdata:/meili_data']
   mailpit:
     image: axllent/mailpit:v1.27
     ports: ['127.0.0.1:8025:8025']
 
 volumes:
   pgdata:
+  searchdata:

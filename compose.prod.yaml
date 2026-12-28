@@ -55,6 +55,17 @@ services:
     volumes: ['redisdata:/data']
     networks: [internal]
     healthcheck: { test: ['CMD', 'redis-cli', 'ping'], interval: 5s, retries: 10 }
+  # A rebuildable copy of public text: no backup needed, "php artisan search:sync" restores it.
+  meilisearch:
+    image: getmeili/meilisearch:v1.15
+    restart: unless-stopped
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILISEARCH_KEY:?}
+      MEILI_NO_ANALYTICS: 'true'
+    volumes: ['searchdata:/meili_data']
+    networks: [internal]
+    mem_limit: 1g
 
 networks:
   internal: { internal: true }
@@ -64,3 +75,4 @@ volumes:
   pgdata:
   redisdata:
   private:
+  searchdata:

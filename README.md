@@ -1,7 +1,7 @@
 # Ballo (working name)
 
 A moderated, country-by-country directory for adults. Laravel 13, PHP 8.4, PostgreSQL 17, Redis.
-**Status:** Phase 1 complete; identity checks (part of Phase 2) built. Listing photos built. Not deployed.
+**Status:** Phase 1 complete; identity checks (part of Phase 2) built. Listing photos and search built. Not deployed.
 
 ## Run locally
     cp .env.example .env

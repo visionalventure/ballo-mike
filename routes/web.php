@@ -1,10 +1,12 @@
 <?php
 
 use App\Domain\Identity\Permission;
+use App\Domain\Search\ListingSearch;
 use App\Http\Controllers\Account\AgencyController;
 use App\Http\Controllers\Account\ListingController;
 use App\Http\Controllers\Account\PhotoController as OwnPhotoController;
 use App\Http\Controllers\Account\SavedController;
+use App\Http\Controllers\Account\SearchController;
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Account\VerificationController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\VerificationController as IdentityReviewController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PhotoController;
+use App\Http\Controllers\Public\AlertController;
 use App\Http\Controllers\Public\DirectoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -26,14 +29,20 @@ Route::controller(DirectoryController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('browse', 'browse')->name('browse');
     Route::get('in/{iso}', 'browse')->where('iso', '[a-z]{2}')->name('browse.country');
-    Route::get('in/{iso}/{city}', fn (DirectoryController $c, Request $r, string $iso, string $city) => $c->browse($r, $iso, $city))
+    Route::get('in/{iso}/{city}', fn (DirectoryController $c, Request $r, ListingSearch $s, string $iso, string $city) => $c->browse($r, $s, $iso, $city))
         ->where('iso', '[a-z]{2}')->name('browse.city');
+    Route::get('search/suggestions', 'suggest')->middleware('throttle:suggestions')->name('search.suggest');
     Route::get('listings/{slug}', 'listing')->name('listing');
     Route::post('listings/{slug}/contact', 'reveal')->middleware('throttle:contact')->name('listing.contact');
     Route::get('agencies/{slug}', 'agency')->name('agency');
     Route::get('pages/{slug}', 'page')->name('page');
     Route::get('sitemap.xml', 'sitemap')->name('sitemap');
     Route::get('robots.txt', 'robots');
+});
+
+Route::middleware('signed')->controller(AlertController::class)->whereUuid('search')->group(function () {
+    Route::get('alerts/{search}/stop', 'show')->name('alerts.stop');
+    Route::post('alerts/{search}/stop', 'stop');
 });
 
 Route::get('photos/{media}/{variant}', PhotoController::class)
@@ -62,6 +71,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('account/security', [SecurityController::class, 'show'])->name('account.security');
     Route::delete('account/sessions/{key}', [SecurityController::class, 'destroySession'])
         ->middleware('password.confirm')->name('account.sessions.destroy');
+
+    Route::prefix('account/searches')->controller(SearchController::class)->group(function () {
+        Route::get('/', 'index')->name('account.searches');
+        Route::post('/', 'store')->middleware('throttle:account-forms')->name('account.searches.store');
+        Route::patch('{search}', 'update')->whereUuid('search')->name('account.searches.update');
+        Route::delete('{search}', 'destroy')->whereUuid('search')->name('account.searches.destroy');
+    });
 
     Route::controller(SavedController::class)->group(function () {
         Route::get('account/saved', 'index')->name('account.saved');

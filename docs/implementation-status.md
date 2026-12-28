@@ -1,5 +1,11 @@
 # Implementation status
 
+## Phase 3: search built, Gate 3 awaiting approval (2026-12-28)
+Owner moved to search after Phase 2. Text search, filters, suggestions, saved searches and email
+alerts; see decisions/0004. Verified: 159 Pest tests (search tests against a real Meilisearch), Pint,
+PHPStan and a browser run. Not verified: production containers, load, relevance on real content. Not
+done: map discovery. Trust and safety (Phase 4), including a public report button, is still to build.
+
 ## Phase 2: listing photos built, Gate 2 awaiting approval (2026-12-28)
 Upload, scan, processing, duplicate flag and moderator review; see decisions/0003. Verified: 144 Pest
 tests, Pint, PHPStan, a browser run with a real ClamAV and media worker, and the real scanner detecting

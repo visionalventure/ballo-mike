@@ -15,6 +15,11 @@ jobs:
         env: { POSTGRES_DB: exct_test, POSTGRES_USER: test, POSTGRES_PASSWORD: test }
         ports: ['55432:5432']
         options: --health-cmd "pg_isready -U test -d exct_test" --health-interval 5s --health-retries 10
+      meilisearch:
+        image: getmeili/meilisearch:v1.15
+        env: { MEILI_MASTER_KEY: local-test-master-key, MEILI_NO_ANALYTICS: 'true' }
+        ports: ['7700:7700']
+        options: --health-cmd "curl -fs http://127.0.0.1:7700/health" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2

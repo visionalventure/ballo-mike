@@ -27,6 +27,8 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <!-- Only the search tests turn this on; they need Meilisearch on 127.0.0.1:7700. -->
+        <env name="SEARCH_ENABLED" value="false"/>
         <env name="SESSION_DRIVER" value="array"/>
     </php>
 </phpunit>

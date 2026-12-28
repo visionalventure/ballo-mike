@@ -12,6 +12,10 @@
                     @foreach ($countries as $country)<option value="{{ $country->iso_code }}">{{ $country->name }}</option>@endforeach
                 </select>
             </div>
+            <div class="min-w-52 flex-1">
+                <label class="label" for="q">Search (optional)</label>
+                <input class="input" id="q" name="q" type="search" maxlength="100" placeholder="Name, city or service">
+            </div>
             <button class="btn">Browse listings</button>
         </form>
     @endif

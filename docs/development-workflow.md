@@ -13,6 +13,13 @@ Tests need PHP 8.4 (Pest 5). Inside Docker, run them with host networking so `12
 
 Branch, keep commits focused, run the checks in `CLAUDE.md`, stop at each phase gate.
 
+## Search
+`php artisan test` needs Meilisearch on 127.0.0.1:7700 as well as PostgreSQL:
+
+    docker run -d -p 127.0.0.1:7700:7700 -e MEILI_MASTER_KEY=local-test-master-key getmeili/meilisearch:v1.15
+
+With `docker compose up`, run `php artisan search:sync` once to build the index.
+
 ## Uploads
 `docker compose up` also starts `clamav` (needs about 1.5 GB of memory; allow a minute to load) and the
 `media` worker. Uploads stay "being processed" until both are running.

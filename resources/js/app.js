@@ -38,3 +38,26 @@ for (const button of document.querySelectorAll('[data-show]')) {
         button.setAttribute('aria-pressed', String(show));
     });
 }
+
+// Search suggestions: wait for a pause in typing, and ignore answers that arrive late.
+const search = document.querySelector('[data-suggest]');
+
+if (search) {
+    let timer;
+    search.addEventListener('input', () => {
+        clearTimeout(timer);
+        const typed = search.value.trim();
+        if (typed.length < 2) return;
+        timer = setTimeout(async () => {
+            const url = new URL(search.dataset.suggest, location.origin);
+            url.searchParams.set('q', typed);
+            const chosen = document.getElementById('country')?.value;
+            if (chosen) url.searchParams.set('country', chosen);
+            const response = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!response.ok || search.value.trim() !== typed) return;
+            document.getElementById('suggestions').replaceChildren(
+                ...(await response.json()).map((value) => Object.assign(document.createElement('option'), { value })),
+            );
+        }, 250);
+    });
+}

@@ -4,6 +4,6 @@
         <div><dt class="text-sm text-muted">Name</dt><dd>{{ auth()->user()->name }}</dd></div>
         <div><dt class="text-sm text-muted">Email</dt><dd>{{ auth()->user()->email }} <span class="badge badge-on">Email verified</span></dd></div>
         <div><dt class="text-sm text-muted">Identity check</dt><dd><a href="{{ route('account.verification') }}">{{ auth()->user()->isApproved() ? 'Approved' : 'Not yet approved' }}</a></dd></div>
-        <div><dt class="text-sm text-muted">Saved</dt><dd><a href="{{ route('account.saved') }}">Saved profiles</a></dd></div>
+        <div><dt class="text-sm text-muted">Saved</dt><dd><a href="{{ route('account.saved') }}">Saved profiles</a> · <a href="{{ route('account.searches') }}">Saved searches</a></dd></div>
     </dl>
 </x-layout>

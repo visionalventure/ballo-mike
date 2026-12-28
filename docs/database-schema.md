@@ -34,4 +34,5 @@ Same-country links are enforced by composite foreign keys on (id, country_id).
 
 Built in Phase 2 so far: users.country_id and whatsapp_number (encrypted), verification_requests.
 Sign-up flow: gender_options, saved_profiles, users.account_type and date_of_birth (encrypted), countries.dial_code.
+Phase 3 search: `saved_searches`; no search analytics are stored.
 Phase 2 media: one `media` table (variants are files named after the id); scan and decision events are in audit_logs.

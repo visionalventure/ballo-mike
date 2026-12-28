@@ -20,4 +20,4 @@ Work in phases and stop at each gate (`docs/initial-assessment.md`).
 ## Before committing
     vendor/bin/pint --test
     vendor/bin/phpstan analyse --memory-limit=1G
-    php artisan test        # PostgreSQL on 127.0.0.1:55432, see docs/development-workflow.md
+    php artisan test        # PostgreSQL on 127.0.0.1:55432, and Meilisearch on 7700, see docs/development-workflow.md
