@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Locations\Models\City;
 use App\Domain\Locations\Models\Country;
 use App\Domain\Media\Models\Media;
+use App\Domain\Profiles\Presence;
 use App\Domain\Profiles\ProfileStatus;
 use App\Domain\Services\Models\Service;
 use App\Domain\Tiers\Models\TierAssignment;
@@ -38,6 +39,7 @@ use Illuminate\Support\Facades\DB;
  * @property GenderOption|null $gender
  * @property ProfileStatus $status
  * @property string|null $status_reason
+ * @property bool $show_online
  * @property int $version
  * @property Carbon|null $published_at
  * @property Carbon|null $expires_at
@@ -55,12 +57,12 @@ class Profile extends Model
 
     protected $attributes = [
         'status' => 'draft', 'version' => 1, 'agency_id' => null, 'description' => null, 'gender_option_id' => null,
-        'status_reason' => null, 'published_at' => null, 'expires_at' => null, 'deleted_at' => null,
+        'status_reason' => null, 'show_online' => false, 'published_at' => null, 'expires_at' => null, 'deleted_at' => null,
     ];
 
     protected function casts(): array
     {
-        return ['status' => ProfileStatus::class, 'published_at' => 'datetime', 'expires_at' => 'datetime'];
+        return ['status' => ProfileStatus::class, 'show_online' => 'boolean', 'published_at' => 'datetime', 'expires_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -139,6 +141,19 @@ class Profile extends Model
     public function verifications(): MorphMany
     {
         return $this->morphMany(Verification::class, 'subject');
+    }
+
+    /** Needs the owner loaded. */
+    public function isOnline(): bool
+    {
+        return $this->show_online && (bool) $this->owner->last_seen_at?->gt(now()->subMinutes(Presence::MINUTES));
+    }
+
+    /** @param  Builder<Profile>  $query */
+    public function scopeOnline(Builder $query): void
+    {
+        $query->where('profiles.show_online', true)
+            ->whereHas('owner', fn (Builder $owner) => $owner->where('last_seen_at', '>', now()->subMinutes(Presence::MINUTES)));
     }
 
     /**

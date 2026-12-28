@@ -11,6 +11,7 @@
         @endif
         <div class="absolute left-2 top-2 flex flex-col items-start gap-1">
             @if ($listing->currentTier)<span class="pill static border border-accent-soft">Featured · {{ $listing->currentTier->tier->name }}</span>@endif
+            @if ($listing->isOnline())<span class="pill static flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-success"></span>Online</span>@endif
             @if ($listing->published_at?->gt(now()->subDays(7)))<span class="pill static">New</span>@endif
         </div>
         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas via-canvas/80 to-transparent p-3 pt-12">

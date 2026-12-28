@@ -35,6 +35,8 @@ class DirectoryController
             'regions' => $this->places($country),
             'genders' => $country ? $country->genders()->where('enabled', true)->get() : collect(),
             'total' => $listings ? (clone $listings)->count() : 0,
+            // In a random order, so that nobody is always first.
+            'online' => $listings ? (clone $listings)->online()->with(['photos', 'owner'])->inRandomOrder()->limit(14)->get() : collect(),
             'featured' => $country ? $this->featured($country) : [],
             'recent' => $listings ? $listings->with(self::CARD)->latest('published_at')->limit(12)->get() : collect(),
         ]);

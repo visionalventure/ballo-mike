@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureStaffSecured;
+use App\Http\Middleware\RecordPresence;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(append: [AuthenticateSession::class, EnsureAccountActive::class]);
+        $middleware->web(append: [AuthenticateSession::class, EnsureAccountActive::class, RecordPresence::class]);
         $middleware->alias(['staff' => EnsureStaffSecured::class, 'permission' => PermissionMiddleware::class]);
         $middleware->trustHosts();
 

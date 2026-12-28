@@ -72,6 +72,10 @@ class ListingSearch
             $query->where('profiles.published_at', '>=', now()->subDays($criteria->since));
         }
 
+        if ($criteria->online) {
+            $query->online();
+        }
+
         if (! $country = $criteria->country) {
             return;
         }

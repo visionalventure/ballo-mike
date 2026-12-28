@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Account;
 
 use App\Domain\Agencies\Actions\ManageAgency;
+use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Locations\Models\Country;
 use App\Domain\Media\Models\Media;
 use App\Domain\Profiles\Actions\CreateProfile;
 use App\Domain\Profiles\Actions\TransitionProfile;
 use App\Domain\Profiles\Models\Profile;
+use App\Domain\Profiles\Presence;
 use App\Domain\Profiles\ProfileStatus;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -75,6 +77,23 @@ class ListingController
         $transition($profile, $to, $request->user(), expectedVersion: (int) $data['version']);
 
         return redirect()->route('account.listings.edit', $profile)->with('status', 'Listing is now: '.$to->label().'.');
+    }
+
+    /** Only the listed person decides whether visitors see that they are online. */
+    public function online(Request $request, Profile $profile, Presence $presence, RecordAudit $audit): RedirectResponse
+    {
+        Gate::authorize('own', $profile);
+        $show = $request->validate(['show' => ['required', 'boolean']])['show'];
+        $profile->forceFill(['show_online' => (bool) $show])->save();
+        $audit('listing.online_status', $profile, ['shown' => (bool) $show]);
+
+        if ($show) {
+            $presence->seen($request->user());
+        } elseif (! Profile::where('owner_id', $request->user()->id)->where('show_online', true)->exists()) {
+            $presence->forget($request->user());
+        }
+
+        return back()->with('status', $show ? 'Visitors can now see when you are online.' : 'Your online status is hidden.');
     }
 
     public function leaveAgency(Request $request, Profile $profile, ManageAgency $agencies): RedirectResponse

@@ -30,6 +30,8 @@ final class Criteria
 
     public ?int $since = null;
 
+    public bool $online = false;
+
     public ?int $priceMin = null;
 
     public ?int $priceMax = null;
@@ -48,6 +50,8 @@ final class Criteria
         $new->text = mb_substr($text('q'), 0, 100);
         $new->type = in_array($text('type'), ['individual', 'agency'], true) ? $text('type') : null;
         $new->since = in_array((int) $text('since'), self::SINCE, true) ? (int) $text('since') : null;
+
+        $new->online = $text('online') === '1';
 
         if ($text('country') === '') {
             return $new;
@@ -87,6 +91,7 @@ final class Criteria
             'gender' => $this->gender,
             'type' => $this->type,
             'since' => (string) $this->since,
+            'online' => $this->online ? '1' : null,
             'price_min' => $this->priceMin ? str_replace(',', '', Money::toDecimal($this->priceMin, (string) $currency)) : null,
             'price_max' => $this->priceMax ? str_replace(',', '', Money::toDecimal($this->priceMax, (string) $currency)) : null,
             'sort' => $this->sort === 'newest' ? null : $this->sort,

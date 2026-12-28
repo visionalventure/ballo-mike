@@ -93,6 +93,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('{profile}/preview', 'preview')->name('preview');
         Route::post('{profile}/status', 'transition')->name('status');
         Route::delete('{profile}/agency', 'leaveAgency')->name('leave-agency');
+        Route::post('{profile}/online', 'online')->name('online');
     });
 
     // Scoped: a photo can only be touched through the listing it belongs to.

@@ -19,6 +19,16 @@
         <p class="mt-2 text-sm">Featured as <strong>{{ $profile->currentTier->tier->name }}</strong> until {{ $profile->currentTier->ends_at->toFormattedDateString() }}.</p>
     @endif
 
+    @if ($mine)
+        <form method="POST" action="{{ route('account.listings.online', $profile) }}" class="card mt-4 flex flex-wrap items-center justify-between gap-3">
+            @csrf
+            <input type="hidden" name="show" value="{{ $profile->show_online ? 0 : 1 }}">
+            <p class="min-w-52 flex-1 text-sm">{{ $profile->show_online ? 'Visitors can see when you are online.' : 'Your online status is hidden.' }}
+                <span class="block text-muted">“Online” means you used the site in the last {{ \App\Domain\Profiles\Presence::MINUTES }} minutes while signed in. No times are shown.</span></p>
+            <button class="btn btn-quiet">{{ $profile->show_online ? 'Hide my online status' : 'Show when I’m online' }}</button>
+        </form>
+    @endif
+
     @if ($profile->status_reason)
         <p role="alert" class="mt-4 rounded-control border border-danger p-3 text-sm text-danger">Moderator note: {{ $profile->status_reason }}</p>
     @endif

@@ -72,6 +72,7 @@
                     <option value="price_high" @selected($criteria->sort === 'price_high')>Highest price</option>
                 </select></div>
         @endif
+        <label class="flex min-h-11 items-center gap-2 self-end text-sm"><input type="checkbox" name="online" value="1" class="size-4" @checked($criteria->online)> Online now</label>
         <div class="flex items-end"><button class="btn w-full">Search</button></div>
         @unless ($country)<p class="text-xs text-muted sm:col-span-2 lg:col-span-4">Choose a country and search to filter by place, category and price.</p>@endunless
     </form>

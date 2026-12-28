@@ -20,6 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $email
  * @property Carbon|null $suspended_at
+ * @property Carbon|null $last_seen_at
  * @property string|null $country_id
  * @property string|null $whatsapp_number
  * @property string|null $date_of_birth Y-m-d
@@ -34,7 +35,7 @@ class User extends Authenticatable implements MustVerifyEmailContract
 
     protected $fillable = ['name', 'email', 'password'];
 
-    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'whatsapp_number', 'date_of_birth'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'whatsapp_number', 'date_of_birth', 'last_seen_at'];
 
     /** A freshly created model must answer for these without a reload (strict mode). */
     protected $attributes = [
@@ -48,6 +49,7 @@ class User extends Authenticatable implements MustVerifyEmailContract
         'whatsapp_number' => null,
         'account_type' => null,
         'date_of_birth' => null,
+        'last_seen_at' => null,
     ];
 
     protected function casts(): array
@@ -57,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmailContract
             'two_factor_confirmed_at' => 'datetime',
             'adult_attested_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'last_seen_at' => 'datetime',
             'password' => 'hashed',
             'whatsapp_number' => 'encrypted',
             'date_of_birth' => 'encrypted',

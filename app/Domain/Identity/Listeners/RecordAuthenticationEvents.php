@@ -5,6 +5,7 @@ namespace App\Domain\Identity\Listeners;
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Notifications\NewSignIn;
+use App\Domain\Profiles\Presence;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,7 @@ class RecordAuthenticationEvents
     public function logout(Logout $event): void
     {
         if ($event->user instanceof User) {
+            app(Presence::class)->forget($event->user); // signing out means offline
             ($this->audit)('auth.logout', $event->user, actorId: $event->user->id);
         }
     }

@@ -1,5 +1,10 @@
 # Implementation status
 
+## "Online now" (2026-12-28)
+Off until the listed person turns it on for a listing. Online means signed in and active in the last
+15 minutes; visitors never see a time, nothing is recorded for people who have not opted in, and
+signing out or opting out clears it. Verified: 172 Pest tests, Pint, PHPStan and a browser run.
+
 ## Listing tiers, stage 1 (2026-12-28)
 Staff-assigned placement per country, no money; see vip-tiers-plan.md. Verified: 168 Pest tests, Pint,
 PHPStan and a browser run. Not verified: concurrent assignment under load (the limit relies on a row

@@ -13,6 +13,32 @@
                 <h1>Listings in {{ $country->name }}</h1>
                 <p class="mt-2 text-muted">Reviewed by a person before they appear.</p>
 
+                @if ($online->isNotEmpty())
+                    <section class="mt-5" aria-labelledby="online">
+                        <div class="flex items-baseline justify-between gap-4">
+                            <h2 id="online" class="flex items-center gap-2"><span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>Online now</h2>
+                            <a class="text-sm" href="{{ route('browse', ['country' => $country->iso_code, 'online' => 1]) }}">All online</a>
+                        </div>
+                        <ul class="mt-3 flex gap-4 overflow-x-auto p-1">
+                            @foreach ($online as $person)
+                                <li class="w-20 shrink-0 text-center">
+                                    <a class="block no-underline" href="{{ route('listing', $person->slug) }}">
+                                        <span class="relative mx-auto block size-16 rounded-full border-2 border-success p-0.5">
+                                            @if ($photo = $person->photos->first())
+                                                <img src="{{ $photo->url('thumb') }}" alt="" class="size-full rounded-full object-cover">
+                                            @else
+                                                <span aria-hidden="true" class="font-display flex size-full items-center justify-center rounded-full bg-raised text-xl text-accent-soft">{{ mb_strtoupper(mb_substr($person->display_name, 0, 1)) }}</span>
+                                            @endif
+                                            <span aria-hidden="true" class="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-canvas bg-success"></span>
+                                        </span>
+                                        <span class="mt-1 block truncate text-xs text-muted">{{ $person->display_name }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
                 <form method="GET" action="{{ route('browse') }}" role="search" class="mt-4 flex gap-2">
                     <input type="hidden" name="country" value="{{ $country->iso_code }}">
                     <label class="min-w-0 flex-1"><span class="sr-only">Search</span>
@@ -23,6 +49,7 @@
                 @php($filter = fn (array $extra = []) => route('browse', ['country' => $country->iso_code] + $extra))
                 <nav aria-label="Quick filters" class="mt-3 flex flex-wrap gap-2">
                     <a class="chip" href="{{ $filter() }}">All</a>
+                    <a class="chip" href="{{ $filter(['online' => 1]) }}">Online</a>
                     <a class="chip" href="{{ $filter(['since' => 7]) }}">New this week</a>
                     @foreach ($genders as $gender)<a class="chip" href="{{ $filter(['gender' => $gender->slug]) }}">{{ $gender->name }}</a>@endforeach
                     <a class="chip" href="{{ $filter(['type' => 'individual']) }}">Independent</a>
