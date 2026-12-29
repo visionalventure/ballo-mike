@@ -4,16 +4,18 @@
 country we open and every blank is filled in.**
 
 ## Who
-| Role | Name | Reach by | Deputy |
-|---|---|---|---|
-| Safety lead (owns this, decides reports to authorities) | The site owner | Kept outside this repository | ______ |
-| Technical operator (server access, preserves files) | ______ | ______ | ______ |
-| Lawyer | ______ | ______ | ______ |
+Names and numbers are entered in the site under **Admin → Team and safety**, not in this file (the
+repository is public). The roles:
 
-Someone who can act must be reachable every day, including weekends and holidays.
+| Role | Does |
+|---|---|
+| Safety lead (the site owner) | Owns this procedure, decides reports to authorities |
+| Deputy | Acts when the lead cannot; needs moderator access |
+| Technical operator | Has server access, preserves files |
+| Lawyer | Answers the questions below |
 
-This repository is public: write phone numbers, personal names and incident details only in a private copy.
-Urgent report emails go to accounts that may moderate, so the safety lead needs such an account.
+Someone who can act must be reachable every day, including weekends and holidays. The safety lead and
+deputy are emailed about serious reports.
 
 ## Five rules
 1. **A person in immediate danger: call the emergency number now.** Everything else comes after.
@@ -72,10 +74,9 @@ Check the listing; take it down with a reason, or mark nothing wrong. Anything w
 - **Identity document images are deleted once a check is decided**, so they will not be available. The
   check's outcome and the date of birth recorded from it remain.
 
-## Where to report (confirm and fill in per country)
-| Country | Emergency number | Police unit | Child abuse hotline | Anti-trafficking line | Legal duty and deadline | Keep evidence for |
-|---|---|---|---|---|---|---|
-| ______ | ______ | ______ | ______ | ______ | ______ | ______ |
+## Where to report (confirm, and fill in per country in Admin → Team and safety)
+Emergency number, police unit, child abuse hotline, anti-trafficking line, legal duty and deadline, and
+how long to keep evidence. Moderators see them beside each report.
 
 To find a hotline: INHOPE (inhope.org) lists national hotlines. NCMEC's CyberTipline (report.cybertip.org)
 and the Internet Watch Foundation (iwf.org.uk) also take reports; which applies to us is for the lawyer.

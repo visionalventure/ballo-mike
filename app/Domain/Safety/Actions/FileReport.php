@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Permission;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Safety\Models\Report;
+use App\Domain\Safety\Models\SafetyContact;
 use App\Domain\Safety\Notifications\UrgentReport;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -38,7 +39,14 @@ class FileReport
                 ($this->audit)('listing.hidden_by_report', $profile);
             }
 
-            Notification::send(User::permission(Permission::ModerateListings->value)->whereNull('suspended_at')->get(), new UrgentReport);
+            $moderators = User::permission(Permission::ModerateListings->value)->whereNull('suspended_at')->get();
+            Notification::send($moderators, new UrgentReport);
+
+            // The safety lead and deputy hear about it even if they have no moderator account.
+            SafetyContact::whereIn('role', SafetyContact::ALERTED)->get()->pluck('email')->filter()
+                ->map(fn (mixed $email) => mb_strtolower((string) $email))->unique()
+                ->diff($moderators->pluck('email')->map(fn (mixed $email) => mb_strtolower((string) $email)))
+                ->each(fn (string $email) => Notification::route('mail', $email)->notify(new UrgentReport));
 
             return $report;
         });

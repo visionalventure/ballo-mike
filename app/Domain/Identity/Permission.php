@@ -15,4 +15,5 @@ enum Permission: string
     case ReviewVerifications = 'verifications.review';
     case ViewHorizon = 'horizon.view';
     case ManageTiers = 'tiers.manage';
+    case ManageTeam = 'team.manage';
 }

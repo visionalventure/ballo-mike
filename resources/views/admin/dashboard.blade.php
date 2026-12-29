@@ -5,6 +5,7 @@
         @can('listings.moderate')<a href="{{ route('admin.reports.index') }}">Reports</a>@endcan
         @can('listings.moderate')<a href="{{ route('admin.photos.index') }}">Photo review</a>@endcan
         @can('listings.moderate')<a href="{{ route('admin.reviews.index') }}">Review queue</a>@endcan
+        @can('team.manage')<a href="{{ route('admin.team.index') }}">Team and safety</a>@endcan
         @can('tiers.manage')<a href="{{ route('admin.tiers.index') }}">Tiers</a>@endcan
         @can('pages.manage')<a href="{{ route('admin.pages.index') }}">Pages</a>@endcan
         @can('countries.manage')<a href="{{ route('admin.countries.index') }}">Countries</a>@endcan

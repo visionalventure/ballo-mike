@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\PlaceController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\TierController;
 use App\Http\Controllers\Admin\VerificationController as IdentityReviewController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -156,6 +157,15 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('admin')->name('admin.'
         Route::post('countries/{country}/regions', 'storeRegion')->name('places.region');
         Route::post('countries/{country}/regions/{region}/counties', 'storeCounty')->name('places.county');
         Route::post('countries/{country}/regions/{region}/cities', 'storeCities')->name('places.cities');
+    });
+
+    Route::middleware('permission:'.Permission::ManageTeam->value)->controller(TeamController::class)->group(function () {
+        Route::get('team', 'index')->name('team.index');
+        Route::get('team/countries/{country}', 'country')->name('team.country');
+        Route::put('team/countries/{country}', 'updateCountry')->name('team.country.update');
+        Route::put('team/contacts', 'contacts')->middleware('password.confirm')->name('team.contacts');
+        Route::post('team/staff', 'grant')->middleware('password.confirm')->name('team.grant');
+        Route::delete('team/staff/{user}/{role}', 'revoke')->whereUuid('user')->middleware('password.confirm')->name('team.revoke');
     });
 
     Route::middleware('permission:'.Permission::ManageTiers->value)->scopeBindings()->controller(TierController::class)->group(function () {

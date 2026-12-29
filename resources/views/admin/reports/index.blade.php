@@ -2,6 +2,15 @@
     <p class="text-sm"><a href="{{ route('admin.dashboard') }}">Admin</a></p>
     <h1>Reports</h1>
     <p class="mt-2 max-w-2xl text-sm text-muted">If anyone may be under 18 or forced, choose “Close account and keep evidence”, then escalate at once.</p>
+    @if ($contacts->isNotEmpty())
+        <ul class="mt-3 text-sm">
+            @foreach (\App\Domain\Safety\Models\SafetyContact::ROLES as $role => $label)
+                @if ($contact = $contacts->get($role))<li><strong>{{ $label }}:</strong> {{ $contact->name }} {{ $contact->phone }}</li>@endif
+            @endforeach
+        </ul>
+    @else
+        <p class="mt-3 text-sm text-danger">No safety lead is named yet. Ask an administrator to fill in “Team and safety”.</p>
+    @endif
     <ul class="mt-6 space-y-4">
         @forelse ($queue as $entry)
             @php($group = $reports[$entry->profile_id])
@@ -11,6 +20,9 @@
                     @if ($entry->urgent)<span class="badge border-danger text-danger">Serious</span>@endif
                     @if ($listing->hidden_at)<span class="badge">Hidden from the public</span>@endif</h2>
                 <p class="text-sm"><a href="{{ route('admin.reviews.show', $listing) }}">Open listing</a></p>
+                @if ($local = $safety->get($listing->country_id))
+                    <p class="mt-1 text-sm text-muted">@foreach (\App\Domain\Safety\Models\CountrySafety::FIELDS as $field => $label)@if ($local->{$field}){{ $label }}: {{ $local->{$field} }}. @endif @endforeach</p>
+                @endif
                 <ul class="mt-2 space-y-2 text-sm">
                     @foreach ($group as $report)
                         <li><strong>{{ \App\Domain\Safety\Models\Report::REASONS[$report->reason] }}</strong>

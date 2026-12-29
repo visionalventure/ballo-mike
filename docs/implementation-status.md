@@ -1,5 +1,9 @@
 # Implementation status
 
+## Team and safety admin (2026-12-29)
+Super administrators record the safety roles and each country's emergency details, and give or remove
+moderator and verification access. Run the roles seeder after deploying, for `team.manage`.
+
 ## Phase 4 (lightweight): reporting and takedown (2026-12-28)
 See decisions/0005. Verified: 181 Pest tests, Pint, PHPStan and a browser run including the urgent email.
 Reviews and restrictions from the original brief were left out at the owner's request for something light.
