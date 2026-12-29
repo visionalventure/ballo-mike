@@ -14,6 +14,9 @@ Checked 2026-12-28 from the published policy pages. Silence is not approval; get
 Updated Cloudflare terms take effect 2027-01-15 and were not read; Hetzner per-product policies were
 not read.
 
+Hosting and email were re-checked on 2026-12-29: see deployment-plan.md. Postmark and Resend prohibit
+escort services.
+
 ## Rules
 Billing ships disabled. No real transaction without legal approval and written provider acceptance
 that names the business accurately. No workaround, disguised descriptor or mislabelled category.
