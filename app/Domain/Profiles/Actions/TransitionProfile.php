@@ -4,6 +4,7 @@ namespace App\Domain\Profiles\Actions;
 
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Notifications\DecisionNotice;
 use App\Domain\Identity\Permission;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\ProfileStatus;
@@ -54,9 +55,26 @@ class TransitionProfile
                 'from_status' => $from->value, 'to_status' => $to->value, 'actor_id' => $actor?->id, 'reason' => $reason,
             ]);
             ($this->audit)('listing.'.$to->value, $locked, ['from' => $from->value], $actor?->id);
+            $this->tellOwner($locked, $to, $actor);
 
             return $locked;
         });
+    }
+
+    /** Only about things someone else did, or that happened by itself. */
+    private function tellOwner(Profile $profile, ProfileStatus $to, ?User $actor): void
+    {
+        $subject = match ($to) {
+            ProfileStatus::Approved => 'Your listing was approved',
+            ProfileStatus::Rejected => 'Your listing was not approved',
+            ProfileStatus::Suspended => 'Your listing was suspended',
+            ProfileStatus::Expired => 'Your listing has expired',
+            default => null,
+        };
+
+        if ($subject && $actor?->id !== $profile->owner_id && ($actor === null || $actor->can(Permission::ModerateListings->value))) {
+            $profile->owner()->firstOrFail()->notify(new DecisionNotice($subject, route('account.listings.edit', $profile->id)));
+        }
     }
 
     /** @return list<string> */

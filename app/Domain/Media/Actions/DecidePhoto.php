@@ -4,6 +4,7 @@ namespace App\Domain\Media\Actions;
 
 use App\Domain\Audit\Actions\RecordAudit;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Notifications\DecisionNotice;
 use App\Domain\Media\Models\Media;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -31,6 +32,8 @@ class DecidePhoto
                 ($this->audit)('media.approved', $locked);
             } elseif ($decision === 'reject') {
                 ($this->remove)($locked, 'rejected', $reason);
+                $profile = $locked->profile()->withTrashed()->firstOrFail();
+                $profile->owner()->firstOrFail()->notify(new DecisionNotice('One of your photos was not accepted', route('account.listings.edit', $profile->id)));
             } else {
                 $this->hold($locked, $reason);
             }

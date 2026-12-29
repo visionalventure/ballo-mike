@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Domain\Agencies\Models\Agency;
 use App\Domain\Audit\Actions\RecordAudit;
+use App\Domain\Identity\Notifications\DecisionNotice;
 use App\Domain\Profiles\Actions\TransitionProfile;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\ProfileStatus;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -69,6 +71,11 @@ class ReviewController
 
             $locked->forceFill(['status' => $data['to'], 'status_reason' => $data['to'] === 'approved' ? null : $data['reason']])->save();
             $audit('agency.'.$data['to'], $locked);
+            Notification::send($locked->members, new DecisionNotice(match ($data['to']) {
+                'approved' => 'Your agency was approved',
+                'rejected' => 'Your agency was not approved',
+                default => 'Your agency was suspended',
+            }, route('account.agency')));
         });
 
         return back()->with('status', 'Decision recorded.');

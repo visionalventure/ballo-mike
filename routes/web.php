@@ -5,6 +5,7 @@ use App\Domain\Search\ListingSearch;
 use App\Http\Controllers\Account\AgencyController;
 use App\Http\Controllers\Account\ListingController;
 use App\Http\Controllers\Account\PhotoController as OwnPhotoController;
+use App\Http\Controllers\Account\ProfileSettingsController;
 use App\Http\Controllers\Account\SavedController;
 use App\Http\Controllers\Account\SearchController;
 use App\Http\Controllers\Account\SecurityController;
@@ -77,6 +78,13 @@ Route::middleware('auth')->controller(VerificationController::class)->group(func
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('account', 'account.dashboard')->name('account');
+    Route::prefix('account/settings')->controller(ProfileSettingsController::class)->group(function () {
+        Route::get('/', 'show')->name('account.settings');
+        Route::put('/', 'update')->name('account.settings.update');
+        Route::post('email', 'requestEmail')->middleware(['password.confirm', 'throttle:account-forms'])->name('account.email.request');
+        Route::get('email/confirm', 'confirmEmail')->middleware('signed')->name('account.email.confirm');
+    });
+
     Route::get('account/security', [SecurityController::class, 'show'])->name('account.security');
     Route::delete('account/sessions/{key}', [SecurityController::class, 'destroySession'])
         ->middleware('password.confirm')->name('account.sessions.destroy');

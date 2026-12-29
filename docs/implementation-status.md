@@ -1,5 +1,10 @@
 # Implementation status
 
+## Decision emails and account settings (2026-12-29)
+Owners and agencies are emailed about decisions (never once their account is closed), staff get a twice
+daily count of what is waiting, and people can change their name, WhatsApp number and email. A new
+address is used only after its link is followed.
+
 ## Team and safety admin (2026-12-29)
 Super administrators record the safety roles and each country's emergency details, and give or remove
 moderator and verification access. Run the roles seeder after deploying, for `team.manage`.

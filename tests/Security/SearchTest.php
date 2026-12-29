@@ -149,7 +149,7 @@ it('emails only about results published since the last alert, without naming the
     auth()->logout();
 
     $this->artisan('search:alerts');
-    Notification::assertNothingSent();
+    Notification::assertNotSentTo($user, NewMatches::class);
 
     $this->travel(1)->hours();
     named('New Example', $this->country);

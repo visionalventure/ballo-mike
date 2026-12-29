@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Role;
 use App\Domain\Media\Models\Media;
 use App\Domain\Profiles\Actions\UpdateProfile;
@@ -48,7 +49,7 @@ it('queues a lesser report without hiding anything', function () {
     fileReport($profile, 'fake', ['details' => 'Fictional details.', 'reporter_email' => 'someone@example.test']);
 
     $this->get("/listings/{$profile->slug}")->assertOk();
-    Notification::assertNothingSent();
+    Notification::assertNotSentTo(User::permission('listings.moderate')->get(), UrgentReport::class);
     expect(DB::table('reports')->value('reporter_email'))->not->toContain('example.test');
     $this->actingAs(staff(Role::Moderator))->get('/admin/reports')->assertSee('Fictional details.')->assertSee('someone@example.test');
 });
