@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignUuid('profile_id')->constrained()->restrictOnDelete();
             $table->string('reason');
             $table->string('details', 2000)->nullable();
-            // Encrypted, optional, and cleared once the report is closed.
+            // Encrypted, optional, and cleared on closing unless the account was closed.
             $table->text('reporter_email')->nullable();
             $table->string('outcome')->nullable();
             $table->foreignUuid('resolved_by')->nullable()->constrained('users')->nullOnDelete();

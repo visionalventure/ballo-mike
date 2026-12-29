@@ -2,6 +2,7 @@
 
 use App\Domain\Identity\Role;
 use App\Domain\Media\Models\Media;
+use App\Domain\Profiles\Actions\UpdateProfile;
 use App\Domain\Profiles\Models\Profile;
 use App\Domain\Profiles\ProfileStatus;
 use App\Domain\Safety\Actions\ResolveReports;
@@ -9,6 +10,7 @@ use App\Domain\Safety\Models\Report;
 use App\Domain\Safety\Notifications\UrgentReport;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 beforeEach(function () {
@@ -112,4 +114,26 @@ it('limits how fast one address can report, and rejects made-up reasons', functi
     }
 
     fileReport($profile, 'other')->assertTooManyRequests();
+});
+
+it('will not let a reported owner change or delete what was reported', function () {
+    $profile = published($this->country);
+    $media = Media::create(['profile_id' => $profile->id, 'uploaded_by' => $profile->owner_id, 'sha256' => str_repeat('b', 64)]);
+    $media->forceFill(['status' => 'approved', 'owner_approved_at' => now()])->save();
+    fileReport($profile, 'underage');
+    $profile->refresh();
+
+    $this->actingAs($profile->owner)->delete("/account/listings/{$profile->id}/photos/{$media->id}")->assertSessionHasErrors('photo');
+    expect($media->fresh()->status)->toBe('approved')
+        ->and(fn () => app(UpdateProfile::class)($profile, $profile->owner,
+            ['display_name' => 'Changed'], $profile->version))->toThrow(ValidationException::class);
+});
+
+it('keeps the reporter\'s email only when the account is closed', function () {
+    $profile = published($this->country);
+    fileReport($profile, 'forced', ['reporter_email' => 'someone@example.test']);
+
+    decideReports($profile, 'account_closed');
+
+    expect(Report::sole()->reporter_email)->toBe('someone@example.test');
 });

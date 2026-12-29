@@ -50,6 +50,11 @@ class UpdateProfile
                 throw ValidationException::withMessages(['version' => 'Someone else saved this listing. Reload before editing; your last change was not saved.']);
             }
 
+            // What was reported must still be there when a moderator looks.
+            if ($locked->hidden_at) {
+                throw ValidationException::withMessages(['status' => 'This listing cannot be changed while a safety check is open.']);
+            }
+
             if (! $locked->status->isEditable()) {
                 throw ValidationException::withMessages(['status' => 'This listing cannot be edited.']);
             }

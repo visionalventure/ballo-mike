@@ -49,9 +49,11 @@ class ResolveReports
                 User::findOrFail($locked->owner_id)->forceFill(['suspended_at' => now()])->save();
             }
 
+            // The reporter may be needed by the authorities when an account is closed.
+            $forget = $outcome === 'account_closed' ? [] : ['reporter_email' => null];
             Report::where('profile_id', $locked->id)->whereNull('resolved_at')->update([
-                'outcome' => $outcome, 'resolved_by' => $moderator->id, 'resolved_at' => now(), 'reporter_email' => null,
-            ]);
+                'outcome' => $outcome, 'resolved_by' => $moderator->id, 'resolved_at' => now(),
+            ] + $forget);
             ($this->audit)('report.'.$outcome, $locked);
         });
     }
