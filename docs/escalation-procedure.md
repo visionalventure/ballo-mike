@@ -6,11 +6,14 @@ country we open and every blank is filled in.**
 ## Who
 | Role | Name | Reach by | Deputy |
 |---|---|---|---|
-| Safety lead (owns this, decides reports to authorities) | ______ | ______ | ______ |
+| Safety lead (owns this, decides reports to authorities) | The site owner | Kept outside this repository | ______ |
 | Technical operator (server access, preserves files) | ______ | ______ | ______ |
 | Lawyer | ______ | ______ | ______ |
 
 Someone who can act must be reachable every day, including weekends and holidays.
+
+This repository is public: write phone numbers, personal names and incident details only in a private copy.
+Urgent report emails go to accounts that may moderate, so the safety lead needs such an account.
 
 ## Five rules
 1. **A person in immediate danger: call the emergency number now.** Everything else comes after.
